@@ -10,6 +10,20 @@ namespace OriTree.SimpleMMD
 {
     internal static class WriteDefaultsCopies
     {
+        private const string FolderName = "SimpleMMD Generated";
+        internal const string DefaultFolder = "Assets/" + FolderName;
+
+        internal static string EnsureDefaultFolder()
+        {
+            if (!AssetDatabase.IsValidFolder(DefaultFolder))
+            {
+                if (System.IO.File.Exists(DefaultFolder) || System.IO.Directory.Exists(DefaultFolder) ||
+                    AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder("Assets", FolderName)) != DefaultFolder)
+                    throw new InvalidOperationException("Cannot create " + DefaultFolder);
+            }
+            return DefaultFolder;
+        }
+
         internal static IEnumerable<AnimatorState> States(AnimatorStateMachine machine)
         {
             var seen = new HashSet<AnimatorStateMachine>();

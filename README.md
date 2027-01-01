@@ -36,13 +36,19 @@ Choose **Marycia** in **Preset**. The preset targets the stock avatar. Customize
 
 | Step | What to do |
 | --- | --- |
-| 00 Write Defaults | Skip this if the required states are already On. If the stock avatar needs conversion, select **All Assigned** and click **Create and Apply WD On Copies**. |
+| 00 Write Defaults | Check assigned controllers and MA Merge Animator (FX). If the stock avatar needs conversion, select **All Assigned** and click **Create and Apply WD On Copies**. |
 | 01 Face Setup | Confirm that **Face Mesh** points to the face renderer. If empty, click **Detect** or assign it manually. |
 | 02 FX Layers in MMD | Set `FaceSetGesture` and `Lipsync On` to **Mute** and `Face_Ahoge` to **Keep**. Leave outfit layers unlisted. |
 | 03 MMD Expression Editor | Enable **Generate Expressions** and check the 47 entries. Use **Issues** to find missing inputs and **Preview** to inspect expressions in the Scene view. |
 | Check Setup | Resolve errors, then test gestures before a dance, expressions and outfit changes during the dance, and gesture recovery after exit. |
 
-**Creating WD copies changes controller assignments in the scene.** SimpleMMD copies saved controllers to `Assets`, assigns the copies and resets **Copy Scope** to **Preserve**. By default, it respects WD tags and skips Direct Blend Trees. Undo restores the assignments but leaves the files in place. Builds never convert Write Defaults automatically.
+**Check MA Merge Animator (FX)** even when assigned controllers are all On. Accessories with WD Off can freeze MMD expressions. Review the listed layers, then use **Match Avatar WD** or **Match All** to enable MA matching on scene instances. Undo restores the flags. Check accessory behavior after the change. Inactive objects are included. EditorOnly branches are skipped. This pre-build check requires a uniform WD On baseline for matching and cannot predict changes from other build plugins.
+
+**Match Avatar WD on Build** is on by default. Previously saved Off values are preserved. When enabled, Modular Avatar matches eligible appended FX controllers on the build copy when the avatar FX is uniformly WD On. The Inspector marks eligible components with **Will match on build**. Scene components, prefabs and source controllers stay unchanged.
+
+**Animators designed for WD Off may stop working when matching is enabled.** Turn off **Match Avatar WD on Build** or disable the **Avatar MMD Setup** component and rebuild to restore the original MA behavior. Disabling the component also disables SimpleMMD expression and layer setup. Manual **Match Avatar WD**, **Match All** and WD copy changes persist independently and must be undone separately.
+
+**Creating WD copies changes controller assignments in the scene.** SimpleMMD copies saved controllers to `Assets/SimpleMMD Generated`, assigns the copies and resets **Copy Scope** to **Preserve**. By default, it respects WD tags and skips Direct Blend Trees. Undo restores the assignments but leaves the files in place. The build option does not change these assignments.
 
 ## Language
 

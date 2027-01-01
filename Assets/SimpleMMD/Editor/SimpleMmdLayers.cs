@@ -27,6 +27,9 @@ namespace OriTree.SimpleMMD
             var root = ctx.AvatarRootObject;
             var setup = SimpleMmdPlugin.FindSetup(root.transform);
             if (!setup || !setup.enabled) return;
+            if (setup.matchAvatarWdOnBuild)
+                MergeWdReport.MatchBuildCopy(root.GetComponent<VRCAvatarDescriptor>(),
+                    ctx.Extension<AnimatorServicesContext>().ControllerContext);
             var mute = setup.settings.muteInMmd ?? Array.Empty<string>();
             var keep = setup.settings.keepInMmd ?? Array.Empty<string>();
             var names = mute.Concat(keep).ToArray();

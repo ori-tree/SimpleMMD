@@ -19,7 +19,10 @@ namespace OriTree.SimpleMMD
         public AvatarMMDPreset preset;
         public AvatarMMDSettings settings = new AvatarMMDSettings();
 
-        [Tooltip("Controls manual copies only. Builds preserve Write Defaults.")]
+        [Tooltip("Enable MA Write Defaults matching for eligible FX merges on the build copy only.")]
+        public bool matchAvatarWdOnBuild = true;
+
+        [Tooltip("Controls manual copies of assigned controllers only.")]
         public MmdWriteDefaults writeDefaults = MmdWriteDefaults.AllAssigned;
         public bool respectWdTags = true;
         public bool ignoreDirectTrees = true;

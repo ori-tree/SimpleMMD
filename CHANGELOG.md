@@ -2,6 +2,12 @@
 
 ## 1.0.2
 
+- New WD On controller copies go to `Assets/SimpleMMD Generated`. Existing copies stay in place.
+
+- Match Avatar WD on Build now defaults to On and only affects the build copy. Existing saved Off values are preserved. Disable matching and rebuild if a WD Off accessory stops working.
+
+- Review MA Merge Animator FX components and enable Match Avatar Write Defaults individually or together with Undo.
+
 - Use ハイライト消 for the highlight target in new mappings, MMDSetup imports and the Marycia preset to match Avatar Optimizer. Existing local settings stay unchanged. Reload the preset only if you want to replace local expressions and FX layer selections.
 
 ## 1.0.1

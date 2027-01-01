@@ -48,9 +48,21 @@ namespace OriTree.SimpleMMD
         internal static string EditLocal => Japanese
             ? "変更はこの Avatar に反映されます。Save Preset では FX Layers も保存されます。"
             : "Edits apply to this avatar. Save Preset also saves FX layers.";
+        internal static string BuildMatch => Japanese
+            ? "Build 時のみ MA の WD を合わせます。WD Off 前提の Animator は動作しなくなる場合があります。この設定を Off にして再 Build すると元に戻ります。"
+            : "Build copy only. Animators designed for WD Off may stop working. Turn this option off and rebuild to restore their original settings.";
+
+        internal static string MergeWarning => Japanese
+            ? "追加 FX の WD Off で MMD 表情が止まる場合があります。Match Avatar WD はこの Avatar の MA 設定を変更します。通常時の動作も確認してください。"
+            : "WD Off in merged FX can freeze MMD expressions. Match Avatar WD enables matching on this avatar’s MA components. Check accessory behavior outside MMD too.";
+
+        internal static string MergeBaseline => Japanese
+            ? "FX の WD On を確認できません。Assigned FX と Replace 設定を確認してください。"
+            : "Could not confirm a uniform WD On baseline. Review assigned FX and MA Replace settings first.";
+
         internal static string WdSkip => Japanese
-            ? "すべて On ならこの手順は不要です。Off がある場合は、複製する前に各 Controller を確認してください。"
-            : "If all states are On, skip this step. Otherwise, review the controllers before creating copies.";
+            ? "すべて On ならコピーは不要です。下の MA Merge Animator も確認してください。"
+            : "If assigned states are On, skip copying and check MA Merge Animator below.";
         internal static string FaceHint => Japanese
             ? "表情用の BlendShape を含む Mesh か確認してください。Detect で再検索できます。"
             : "Check that the selected mesh contains the facial expressions. Use Detect to search again.";
@@ -79,8 +91,8 @@ namespace OriTree.SimpleMMD
             ? "現在の設定を維持します。割り当て済みの Controller をすべて変換するには All Assigned を選んでください。"
             : "Keep current settings. Choose All Assigned to convert all assigned controllers.";
         internal static string Copies => Japanese
-            ? "複製は Assets に保存されます。Undo で割り当てを戻しても複製は残ります。"
-            : "Copies are saved in Assets. Undo restores assignments but leaves the files in place.";
+            ? $"複製は {WriteDefaultsCopies.DefaultFolder} に保存されます。Undo で割り当てを戻しても複製は残ります。"
+            : $"Copies are saved in {WriteDefaultsCopies.DefaultFolder}. Undo restores assignments but leaves the files in place.";
         internal static string CopyError => Japanese
             ? "Controller の複製を適用できませんでした。Console を確認してください。"
             : "Could not apply controller copies. See the Console for details.";

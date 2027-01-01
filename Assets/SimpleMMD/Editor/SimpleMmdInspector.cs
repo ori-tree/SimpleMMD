@@ -223,6 +223,7 @@ namespace OriTree.SimpleMMD
         }
 
         WdReport report;
+        MergeWdReport merges;
         SetupChecks checks;
         bool initialized;
         double nextCheck;
@@ -230,8 +231,9 @@ namespace OriTree.SimpleMMD
         void RefreshWd(VRCAvatarDescriptor avatar)
         {
             report = InspectWd(avatar);
+            merges = MergeWdReport.Inspect(avatar);
             checks = SetupChecks.Inspect((AvatarMMDSetup)target);
-            if (!initialized) wdOpen = report.On < report.Total || report.Unsupported > 0;
+            if (!initialized) wdOpen = merges.Count > 0 || report.On < report.Total || report.Unsupported > 0;
             initialized = true;
             nextCheck = EditorApplication.timeSinceStartup + 2;
         }
@@ -268,12 +270,21 @@ namespace OriTree.SimpleMMD
                 if (report == null || (Event.current.type == EventType.Layout && EditorApplication.timeSinceStartup >= nextCheck))
                     RefreshWd(avatar);
                 DrawPreset(setup);
-                wdOpen = Header(wdOpen, "00   Write Defaults", WdStatus(report.On, report.Total, report.Unsupported), report.Summary);
+                var status = WdStatus(report.On, report.Total, report.Unsupported);
+                bool active = setup.isActiveAndEnabled && !setup.CompareTag("EditorOnly");
+                var buildMatch = Field(nameof(AvatarMMDSetup.matchAvatarWdOnBuild));
+                int planned = merges.Planned(active && buildMatch.boolValue);
+                int pending = merges.Count - planned;
+                if (pending > 0 && status != Status.Error) status = Status.Warning;
+                wdOpen = Header(wdOpen, "00   Write Defaults", status,
+                    pending > 0 ? $"Review MA ({pending})" : planned > 0 ? $"On build ({planned})" : report.Summary);
                 if (wdOpen)
                 {
                     Hint(UiText.WdSkip);
                     DrawReport(avatar);
                     DrawCopies(setup, avatar);
+                    merges.Draw(avatar, buildMatch, active);
+                    if (GUI.changed) nextCheck = 0;
                 }
                 EditorGUILayout.Space(4);
                 var face = setup.face;
@@ -310,13 +321,14 @@ namespace OriTree.SimpleMMD
                     if (GUI.Button(new Rect(row.x, row.y, 110, row.height), "Check Setup", EditorStyles.miniButton))
                         RefreshWd(avatar);
                     int errors = checks.Errors.Count;
-                    int warnings = checks.Warnings.Count + (report.Unsupported > 0 ? 1 : 0) + (report.On < report.Total ? 1 : 0);
+                    int warnings = checks.Warnings.Count + (pending > 0 ? 1 : 0) + (report.Unsupported > 0 ? 1 : 0) + (report.On < report.Total ? 1 : 0);
                     Badge(row, errors > 0 ? Status.Error : warnings > 0 ? Status.Warning : Status.Ok,
                         errors + warnings == 0 ? "Checks passed" : $"{errors} errors, {warnings} warnings");
                     if (errors + warnings == 0 && setup.isActiveAndEnabled && !setup.CompareTag("EditorOnly"))
                         Hint(UiText.Automatic);
                     foreach (var error in checks.Errors) EditorGUILayout.HelpBox(error, MessageType.Error);
                     foreach (var warning in checks.Warnings) EditorGUILayout.HelpBox(warning, MessageType.Warning);
+                    if (!wdOpen && pending > 0) EditorGUILayout.HelpBox(UiText.MergeWarning, MessageType.Warning);
                     if (!wdOpen && (report.Unsupported > 0 || report.On < report.Total))
                         EditorGUILayout.HelpBox(UiText.WdWarning, MessageType.Warning);
                 }
@@ -343,7 +355,7 @@ namespace OriTree.SimpleMMD
                 if (GUILayout.Button("Create and Apply WD On Copies"))
                 {
                     serializedObject.ApplyModifiedProperties();
-                    try { copyError = null; Apply(setup, "Assets"); RefreshWd(avatar); }
+                    try { copyError = null; Apply(setup, WriteDefaultsCopies.EnsureDefaultFolder()); RefreshWd(avatar); }
                     catch (Exception ex) { copyError = UiText.CopyError; Debug.LogException(ex, setup); }
                     serializedObject.Update();
                 }
