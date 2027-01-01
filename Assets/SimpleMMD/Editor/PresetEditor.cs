@@ -245,6 +245,53 @@ namespace OriTree.SimpleMMD
             return row;
         }
 
+        static void Cell(Rect rect, string text, GUIStyle style, string tooltip = null)
+        {
+            if (Event.current.type != EventType.Repaint || rect.width < 1) return;
+            var content = new GUIContent(text, tooltip ?? text);
+            if (style.CalcSize(content).x > rect.width)
+            {
+                int lo = 0, hi = text.Length;
+                while (lo < hi)
+                {
+                    int mid = (lo + hi + 1) / 2;
+                    content.text = text.Substring(0, mid) + "…";
+                    if (style.CalcSize(content).x <= rect.width) lo = mid;
+                    else hi = mid - 1;
+                }
+                if (lo > 0 && char.IsHighSurrogate(text[lo - 1])) lo--;
+                content.text = text.Substring(0, lo) + "…";
+            }
+            GUI.Label(rect, content, style);
+        }
+
+        static void DrawColumns(Rect row, string targetName, string sourceName, State? state = null, string reason = null)
+        {
+            float start = row.x + Mathf.Max(86, Mathf.Round(row.width * .28f));
+            var targetRect = new Rect(row.x + 14, row.y, start - row.x - 18, row.height);
+            var statusRect = new Rect(start, row.y, 65, row.height);
+            var sourceRect = new Rect(start + 65, row.y, row.xMax - start - 65, row.height);
+            var style = state.HasValue ? EditorStyles.label : EditorStyles.miniBoldLabel;
+            Cell(targetRect, targetName, style);
+            Cell(sourceRect, sourceName, style);
+            if (!state.HasValue)
+            {
+                Cell(statusRect, "Status", style);
+                return;
+            }
+            bool dark = EditorGUIUtility.isProSkin;
+            Color previous = GUI.contentColor;
+            switch (state.Value)
+            {
+                case State.Add: GUI.contentColor = dark ? new Color(.58f, 1, .73f) : new Color(.05f, .57f, .31f); break;
+                case State.Replace: GUI.contentColor = dark ? new Color(.62f, .84f, 1) : new Color(.1f, .46f, .85f); break;
+                case State.Missing: GUI.contentColor = dark ? new Color(1, .8f, .43f) : new Color(.8f, .43f, .04f); break;
+                case State.Invalid: GUI.contentColor = dark ? new Color(1, .55f, .55f) : new Color(.9f, .18f, .18f); break;
+            }
+            Cell(statusRect, state.Value.ToString(), EditorStyles.miniLabel, reason);
+            GUI.contentColor = previous;
+        }
+
         protected void DrawMappings(AvatarMMDSettings preset, bool readOnly)
         {
             var rows = preset.mappings ?? Array.Empty<ShapeMapping>();
@@ -267,6 +314,7 @@ namespace OriTree.SimpleMMD
                 issuesOnly = GUILayout.Toggle(issuesOnly, "Issues (" + issues + ")", EditorStyles.miniButton, GUILayout.Width(90));
             }
 
+            DrawColumns(EditorGUILayout.GetControlRect(), "MMD Target", "Source");
             var mappings = serializedObject.FindProperty("settings.mappings");
             int remove = -1;
             int shown = 0;
@@ -279,16 +327,11 @@ namespace OriTree.SimpleMMD
                 shown++;
                 var row = mappings.GetArrayElementAtIndex(i);
                 var rect = EditorGUILayout.GetControlRect();
-                rect.xMin += 13;
-                var status = new Rect(rect.xMax - 74, rect.y, 74, rect.height);
-                rect.xMax = status.x;
-                var label = string.IsNullOrEmpty(data?.target) ? "(Unnamed)" : data.target;
-                if (states[i] == State.Existing) label += "    " + data.target;
-                else if (!string.IsNullOrEmpty(data?.first))
-                    label += "    " + data.first + (data.blend ? " + " + data.second : "");
-                row.isExpanded = EditorGUI.Foldout(rect, row.isExpanded, label, true);
-                EditorGUI.LabelField(status, new GUIContent(states[i].ToString(), reasons[i]),
-                    reasons[i] == null ? EditorStyles.miniLabel : EditorStyles.boldLabel);
+                var targetNameLabel = string.IsNullOrEmpty(data?.target) ? "(Unnamed)" : data.target;
+                string input = states[i] == State.Existing ? data.target :
+                    string.IsNullOrEmpty(data?.first) ? "—" : data.first + (data.blend ? " + " + data.second : "");
+                row.isExpanded = EditorGUI.Foldout(rect, row.isExpanded, GUIContent.none, true);
+                DrawColumns(rect, targetNameLabel, input, states[i], reasons[i]);
                 if (!row.isExpanded) continue;
                 using (new EditorGUI.DisabledScope(readOnly))
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
