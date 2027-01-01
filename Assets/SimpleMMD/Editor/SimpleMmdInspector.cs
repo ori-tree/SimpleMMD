@@ -12,7 +12,10 @@ namespace OriTree.SimpleMMD
     public sealed class SimpleMmdInspector : ExpressionEditor
     {
         bool wdOpen, faceOpen = true, fxOpen = true, details;
-        [NonSerialized] string detectionError;
+        internal const string Version = "1.0.1";
+        [NonSerialized] string detectionError, copyError;
+
+        static void Hint(string text) => EditorGUILayout.LabelField(text, EditorStyles.wordWrappedMiniLabel);
         SerializedProperty Field(string name) => serializedObject.FindProperty(name);
 
         enum Status { Ok, Warning, Error, Info }
@@ -134,12 +137,14 @@ namespace OriTree.SimpleMMD
                 bool invalid = !valid || (p && !loadable);
                 Badge(title, invalid ? Status.Error : loaded ? Status.Ok : Status.Info,
                     invalid ? "Invalid FX" : !p ? "Local" : loaded ? "Loaded" : "Modified");
+                if (!p) Hint("Choose a preset to load expressions and FX layers, or set them up below.");
+                else if (!loaded && Protected(p)) Hint("This preset is read-only. Use Save As to save your edits as a new preset.");
                 string summary = data.generate ? $"{data.mappings.Length} Expressions" : "Keep existing expressions";
                 EditorGUILayout.LabelField($"{summary}  ·  {data.muteInMmd.Length + data.keepInMmd.Length} FX Layers", EditorStyles.miniLabel);
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     using (new EditorGUI.DisabledScope(!loadable || loaded))
-                        if (GUILayout.Button("Load Preset")) ApplyTemplate(setup, p);
+                        if (GUILayout.Button("Reload Preset")) ApplyTemplate(setup, p);
                     using (new EditorGUI.DisabledScope(!p || !valid || loaded || Protected(p) || !AssetDatabase.IsOpenForEdit(p)))
                         if (GUILayout.Button("Save Preset") && EditorUtility.DisplayDialog("Save Preset",
                             "Overwrite expressions and FX layers in " + p.name + "? Other avatars keep their local settings.", "Save", "Cancel"))
@@ -171,6 +176,7 @@ namespace OriTree.SimpleMMD
         {
             advancedOpen = EditorGUILayout.Foldout(advancedOpen, "Advanced", true);
             if (!advancedOpen) return;
+            EditorGUILayout.LabelField("Version", Version);
             var data = setup.settings;
             using (new EditorGUI.DisabledScope(!avatar || !ValidLayers(data.muteInMmd, data.keepInMmd)))
                 if (GUILayout.Button("Import MMDSetup", EditorStyles.miniButton))
@@ -262,6 +268,7 @@ namespace OriTree.SimpleMMD
                 wdOpen = Header(wdOpen, "00   Write Defaults", WdStatus(report.On, report.Total, report.Unsupported), report.Summary);
                 if (wdOpen)
                 {
+                    Hint("If all states are On, skip this step. Otherwise, review the controllers before creating copies.");
                     DrawReport(avatar);
                     DrawCopies(setup, avatar);
                 }
@@ -271,7 +278,11 @@ namespace OriTree.SimpleMMD
                     face.transform.IsChildOf(avatar.transform);
                 faceOpen = Header(faceOpen, "01   Face Setup", !face ? Status.Warning : validFace ? Status.Ok : Status.Error,
                     !face ? "Unassigned" : validFace ? $"{face.sharedMesh.blendShapeCount} Shapes" : "Invalid");
-                if (faceOpen) DrawFace(setup, avatar);
+                if (faceOpen)
+                {
+                    Hint("Check that the selected mesh contains the facial expressions. Use Detect to search again.");
+                    DrawFace(setup, avatar);
+                }
                 EditorGUILayout.Space(4);
                 var names = LayerNames(avatar);
                 var selected = Layers(setup.settings.muteInMmd).Concat(Layers(setup.settings.keepInMmd)).ToArray();
@@ -279,7 +290,11 @@ namespace OriTree.SimpleMMD
                     selected.All(n => names.Count(x => x == n) == 1);
                 fxOpen = Header(fxOpen, "02   FX Layers in MMD", !valid ? Status.Error :
                     selected.Length == 0 ? Status.Info : Status.Ok, !valid ? "Check layers" : selected.Length == 0 ? "Auto" : $"{selected.Length} Layers");
-                if (fxOpen) DrawLayers(names);
+                if (fxOpen)
+                {
+                    Hint("Use + to add a layer. Mute turns it off during MMD. Keep leaves it active.");
+                    DrawLayers(names);
+                }
                 EditorGUILayout.Space(4);
                 preview.BeginFrame();
                 DrawExpressions(setup);
@@ -295,6 +310,8 @@ namespace OriTree.SimpleMMD
                     int warnings = checks.Warnings.Count + (report.Unsupported > 0 ? 1 : 0) + (report.On < report.Total ? 1 : 0);
                     Badge(row, errors > 0 ? Status.Error : warnings > 0 ? Status.Warning : Status.Ok,
                         errors + warnings == 0 ? "Checks passed" : $"{errors} errors, {warnings} warnings");
+                    if (errors + warnings == 0 && setup.isActiveAndEnabled && !setup.CompareTag("EditorOnly"))
+                        Hint("Setup runs automatically in Play Mode and when you build the avatar.");
                     foreach (var error in checks.Errors) EditorGUILayout.HelpBox(error, MessageType.Error);
                     foreach (var warning in checks.Warnings) EditorGUILayout.HelpBox(warning, MessageType.Warning);
                     if (!wdOpen && (report.Unsupported > 0 || report.On < report.Total))
@@ -323,10 +340,11 @@ namespace OriTree.SimpleMMD
                 if (GUILayout.Button("Create and Apply WD On Copies"))
                 {
                     serializedObject.ApplyModifiedProperties();
-                    try { Apply(setup, "Assets"); RefreshWd(avatar); }
-                    catch (Exception ex) { Debug.LogException(ex, setup); }
+                    try { copyError = null; Apply(setup, "Assets"); RefreshWd(avatar); }
+                    catch (Exception ex) { copyError = "Could not apply controller copies. See the Console for details."; Debug.LogException(ex, setup); }
                     serializedObject.Update();
                 }
+            if (copyError != null) EditorGUILayout.HelpBox(copyError, MessageType.Error);
         }
 
         void DrawFace(AvatarMMDSetup setup, VRCAvatarDescriptor avatar)
