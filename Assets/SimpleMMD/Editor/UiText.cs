@@ -32,6 +32,13 @@ namespace OriTree.SimpleMMD
             return "Face Mesh を特定できません。手動で選んでください。";
         }
 
+        internal static string MeshCopyHint => Japanese
+            ? "MMD 表情を含む顔 Mesh を別の Asset に保存します。"
+            : "Saves a separate face mesh with MMD expressions.";
+        internal static string ImportHint => Japanese
+            ? "MMDSetup の表情と現在の FX を新規 Preset に保存します。"
+            : "Creates a preset from MMDSetup and current FX layers.";
+
         internal static string PresetStart => Japanese
             ? "Preset を選ぶと表情と FX Layers が読み込まれます。下の項目から手動でも設定できます。"
             : "Choose a preset to load expressions and FX layers, or set them up below.";

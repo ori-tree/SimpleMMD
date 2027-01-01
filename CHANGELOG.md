@@ -2,6 +2,7 @@
 
 ## 1.0.1
 
+- Save Face Mesh Copy를 Advanced로 옮기고 Import MMDSetup과 함께 한 줄 안내를 추가했습니다.
 - MMD Expression Editor의 목록을 MMD Target, Status, Source 순으로 정렬했습니다. 긴 이름은 마우스를 올려 확인할 수 있습니다.
 - Language에서 Auto, English, 日本語를 선택할 수 있습니다. 안내와 확인 문구에 일본어를 추가하고 좁은 인스펙터의 표정 요약을 개선했습니다.
 - 프리셋과 설정 단계에 영어 안내를 추가하고 다시 불러오기 버튼을 Reload Preset으로 변경했습니다.

@@ -10,7 +10,7 @@ namespace OriTree.SimpleMMD
     [CustomEditor(typeof(AvatarMMDPreset))]
     internal sealed class PresetEditor : ExpressionEditor
     {
-        bool fxOpen;
+        bool fxOpen, advancedOpen;
 
         public override void OnInspectorGUI()
         {
@@ -39,6 +39,8 @@ namespace OriTree.SimpleMMD
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.muteInMmd"), true);
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.keepInMmd"), true);
                 }
+                advancedOpen = EditorGUILayout.Foldout(advancedOpen, "Advanced", true);
+                if (advancedOpen) DrawMeshCopy(source, preset.settings, true);
                 serializedObject.ApplyModifiedProperties();
             }
         }
@@ -374,19 +376,31 @@ namespace OriTree.SimpleMMD
                 search = "";
                 issuesOnly = false;
             }
-            string error = null;
-            if (source)
+            mappingError = MeshError(source, preset);
+            if (mappingError != null) EditorGUILayout.HelpBox(mappingError, MessageType.Error);
+        }
+
+        string mappingError;
+
+        static string MeshError(Mesh mesh, AvatarMMDSettings preset)
+        {
+            if (!mesh) return null;
+            try { MmdMeshBuilder.Plan(mesh, preset, out _, out _, out _); }
+            catch (Exception e) { return e.Message; }
+            return null;
+        }
+
+        protected void DrawMeshCopy(Mesh mesh, AvatarMMDSettings preset, bool mappingsVisible)
+        {
+            EditorGUILayout.LabelField(UiText.MeshCopyHint, EditorStyles.wordWrappedMiniLabel);
+            string error = !preset.generate ? null : mappingsVisible ? mappingError : MeshError(mesh, preset);
+            if (!mappingsVisible && error != null) EditorGUILayout.HelpBox(error, MessageType.Error);
+            using (new EditorGUI.DisabledScope(!mesh || !preset.generate || error != null || serializedObject.hasModifiedProperties))
             {
-                try { MmdMeshBuilder.Plan(source, preset, out _, out _, out _); }
-                catch (Exception e) { error = e.Message; }
-            }
-            if (error != null) EditorGUILayout.HelpBox(error, MessageType.Error);
-            using (new EditorGUI.DisabledScope(!source || error != null || serializedObject.hasModifiedProperties))
-            {
-                if (!GUILayout.Button("Save Face Mesh Copy")) return;
+                if (!GUILayout.Button("Save Face Mesh Copy", EditorStyles.miniButton)) return;
                 var path = EditorUtility.SaveFilePanelInProject("Save Copy", "SimpleMMD Face", "asset", UiText.Original);
                 if (string.IsNullOrEmpty(path)) return;
-                var copy = MmdMeshBuilder.Build(source, preset);
+                var copy = MmdMeshBuilder.Build(mesh, preset);
                 try { AssetDatabase.CreateAsset(copy, AssetDatabase.GenerateUniqueAssetPath(path)); }
                 finally { if (!EditorUtility.IsPersistent(copy)) DestroyImmediate(copy); }
             }

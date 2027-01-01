@@ -178,6 +178,9 @@ namespace OriTree.SimpleMMD
             if (!advancedOpen) return;
             EditorGUILayout.LabelField("Version", Version);
             var data = setup.settings;
+            DrawMeshCopy(setup.face ? setup.face.sharedMesh : null, data, expressionsOpen);
+            EditorGUILayout.Space(4);
+            Hint(UiText.ImportHint);
             using (new EditorGUI.DisabledScope(!avatar || !ValidLayers(data.muteInMmd, data.keepInMmd)))
                 if (GUILayout.Button("Import MMDSetup", EditorStyles.miniButton))
                 {
