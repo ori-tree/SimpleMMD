@@ -65,6 +65,26 @@
           "repo": "https://ori-tree.github.io/SimpleMMD/index.json",
           "url": "https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.2/io.github.ori-tree.simple-mmd-1.0.2.zip",
           "zipSHA256": "4c0c170ac6aaba8607b3034ef897f082b4718eb169cf91f7b3d356a919f17ff5"
+        },
+        "1.0.3": {
+          "name": "io.github.ori-tree.simple-mmd",
+          "displayName": "SimpleMMD",
+          "version": "1.0.3",
+          "unity": "2022.3",
+          "description": "MMD expression and FX setup for VRChat avatars using Modular Avatar.",
+          "author": {
+            "name": "ori-tree",
+            "url": "https://github.com/ori-tree"
+          },
+          "license": "MIT",
+          "vpmDependencies": {
+            "com.vrchat.avatars": ">=3.10.6 <4.0.0",
+            "nadena.dev.modular-avatar": ">=1.20.2 <2.0.0",
+            "nadena.dev.ndmf": ">=1.15.4 <2.0.0"
+          },
+          "repo": "https://ori-tree.github.io/SimpleMMD/index.json",
+          "url": "https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.3/io.github.ori-tree.simple-mmd-1.0.3.zip",
+          "zipSHA256": "3b684b46d38bc8d2d2256ec9510b9895156a0cf3f8bb1e4810dcdf768aff643b"
         }
       }
     }
