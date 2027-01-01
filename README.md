@@ -33,7 +33,7 @@ Use only one installation method at a time. Before switching methods, back up th
 ## Quick start
 
 1. Work on a copy of your avatar and enable **MMD World Support** in Modular Avatar.
-2. Add **Simple MMD → Avatar MMD Setup** to an empty child directly under the avatar root.
+2. Add **Simple MMD → Simple MMD Avatar Setup** to an empty child directly under the avatar root.
 3. Choose a preset or configure your own mappings. Check **Write Defaults**, the face mesh and FX layers, then preview the expressions and run **Check Setup**.
 
 **[Marycia setup, expression chart and credits](docs/Marycia.md)**

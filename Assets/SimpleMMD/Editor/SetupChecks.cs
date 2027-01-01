@@ -28,7 +28,7 @@ namespace OriTree.SimpleMMD
                 if (SimpleMmdPlugin.FindSetup(root) != setup)
                     checks.Warnings.Add(UiText.Inactive);
             }
-            catch (InvalidOperationException e) { checks.Errors.Add(UiText.Japanese ? "Avatar 直下またはルートに有効な Avatar MMD Setup を 1 つだけ配置してください。" : e.Message); }
+            catch (InvalidOperationException e) { checks.Errors.Add(UiText.Japanese ? "Avatar 直下またはルートに有効な Simple MMD Avatar Setup を 1 つだけ配置してください。" : e.Message); }
 
             if (root.GetComponentsInChildren<MonoBehaviour>(true).Any(c => c && c.enabled &&
                 c.GetType().FullName == LegacyImporter.LegacyType))

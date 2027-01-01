@@ -20,7 +20,7 @@ Tile **00** shows the neutral face. Tiles **01–47** show each MMD expression a
 
 **Updating an existing setup?** Use **Save As** to back up custom settings first. Select **Marycia** and use **Reload Preset** to apply the new expressions and FX layer selections.
 
-Start with a copy of your avatar. Enable **MMD World Support** in Modular Avatar. Create an empty GameObject directly under the avatar root and add **Simple MMD → Avatar MMD Setup**. You can also attach the component to the root itself. Keep only one setup active.
+Start with a copy of your avatar. Enable **MMD World Support** in Modular Avatar. Create an empty GameObject directly under the avatar root and add **Simple MMD → Simple MMD Avatar Setup**. You can also attach the component to the root itself. Keep only one setup active.
 
 Choose **Marycia** in **Preset**. The preset targets the stock avatar. Customized avatars may use different mesh and FX layer names.
 
@@ -38,6 +38,6 @@ Choose **Marycia** in **Preset**. The preset targets the stock avatar. Customize
 
 **Match Avatar WD on Build** is on by default. Previously saved Off values are preserved. When enabled, Modular Avatar matches eligible appended FX controllers on the build copy when the avatar FX is uniformly WD On. The Inspector marks eligible components with **Will match on build**. Scene components, prefabs and source controllers stay unchanged.
 
-**Animators designed for WD Off may stop working when matching is enabled.** Turn off **Match Avatar WD on Build** or disable the **Avatar MMD Setup** component and rebuild to restore the original MA behavior. Disabling the component also disables SimpleMMD expression and layer setup. Manual **Match Avatar WD**, **Match All** and WD copy changes persist independently and must be undone separately.
+**Animators designed for WD Off may stop working when matching is enabled.** Turn off **Match Avatar WD on Build** or disable the **Simple MMD Avatar Setup** component and rebuild to restore the original MA behavior. Disabling the component also disables SimpleMMD expression and layer setup. Manual **Match Avatar WD**, **Match All** and WD copy changes persist independently and must be undone separately.
 
 **Creating WD copies changes controller assignments in the scene.** SimpleMMD copies saved controllers to `Assets/SimpleMMD Generated`, assigns the copies and resets **Copy Scope** to **Preserve**. By default, it respects WD tags and skips Direct Blend Trees. Undo restores the assignments but leaves the files in place. The build option does not change these assignments.

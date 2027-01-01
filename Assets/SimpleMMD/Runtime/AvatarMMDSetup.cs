@@ -10,7 +10,7 @@ namespace OriTree.SimpleMMD
 {
     public enum MmdWriteDefaults { Preserve, FxOnly, AllAssigned }
 
-    [DisallowMultipleComponent, AddComponentMenu("Simple MMD/Avatar MMD Setup")]
+    [DisallowMultipleComponent, AddComponentMenu("Simple MMD/Simple MMD Avatar Setup")]
     public sealed class AvatarMMDSetup : MonoBehaviour, IEditorOnly
     {
         [Tooltip("Leave empty to detect the face using visemes, eyelids or blend shapes at build time.")]

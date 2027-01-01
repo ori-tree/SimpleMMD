@@ -118,7 +118,7 @@ namespace OriTree.SimpleMMD
             ? "Scene 上で Face が指定された Avatar を選択してください。"
             : "Select a scene avatar with an assigned face.";
         internal static string Enable => Japanese
-            ? "Avatar MMD Setup を有効にして、この Avatar の Face を指定してください。"
+            ? "Simple MMD Avatar Setup を有効にして、この Avatar の Face を指定してください。"
             : "Enable setup and assign a face on this avatar.";
         internal static string Busy => Japanese
             ? "別の Preview が実行中です。"
@@ -160,7 +160,7 @@ namespace OriTree.SimpleMMD
             ? "Avatar Descriptor と同じ GameObject またはその直下に配置してください。"
             : "Place the setup on the Avatar Descriptor or a direct child.";
         internal static string Inactive => Japanese
-            ? "設定が無効です。Avatar MMD Setup と GameObject を有効にしてください。"
+            ? "設定が無効です。Simple MMD Avatar Setup と GameObject を有効にしてください。"
             : "This setup is inactive. Enable the component and its GameObject to include it.";
         internal static string Legacy => Japanese
             ? "旧 MMDSetup が見つかりました。取り込み後に無効にしてください。"
