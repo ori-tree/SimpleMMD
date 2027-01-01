@@ -4,6 +4,8 @@ Let VRChat MMD worlds animate your avatar’s face while you keep control of out
 
 **1.0.3** · [Download](https://github.com/ori-tree/SimpleMMD/releases/tag/v1.0.3) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
+The included [Marycia preset](docs/Marycia.md) provides 47 expressions and FX layer settings. For other avatars, you can map blend shapes and choose which FX layers to mute in the Inspector.
+
 ## Installation
 
 Tested with Unity 2022.3.22f1, VRChat Avatars SDK 3.10.6, Modular Avatar 1.20.2 and NDMF 1.15.4.
@@ -28,29 +30,15 @@ Install Modular Avatar and NDMF first. Choose one of these methods.
 
 Use only one installation method at a time. Before switching methods, back up the project, move custom presets outside `Assets/SimpleMMD` and remove the old installation.
 
-## Quick start with Marycia
+## Quick start
 
-**Updating an existing setup?** Use **Save As** to back up custom settings first. Select **Marycia** and use **Reload Preset** to apply the new expressions and FX layer selections.
+1. Work on a copy of your avatar and enable **MMD World Support** in Modular Avatar.
+2. Add **Simple MMD → Avatar MMD Setup** to an empty child directly under the avatar root.
+3. Choose a preset or configure your own mappings. Check **Write Defaults**, the face mesh and FX layers, then preview the expressions and run **Check Setup**.
 
-Start with a copy of your avatar. Enable **MMD World Support** in Modular Avatar. Create an empty GameObject directly under the avatar root and add **Simple MMD → Avatar MMD Setup**. You can also attach the component to the root itself. Keep only one setup active.
+**[Marycia setup, expression chart and credits](docs/Marycia.md)**
 
-Choose **Marycia** in **Preset**. [Preview all 47 Marycia expressions](https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.3/Marycia.png). The preset targets the stock avatar. Customized avatars may use different mesh and FX layer names.
-
-| Step | What to do |
-| --- | --- |
-| 00 Write Defaults | Check assigned controllers and MA Merge Animator (FX). If the stock avatar needs conversion, select **All Assigned** and click **Create and Apply WD On Copies**. |
-| 01 Face Setup | Confirm that **Face Mesh** points to the face renderer. If empty, click **Detect** or assign it manually. |
-| 02 FX Layers in MMD | Set `FaceSetGesture` and `Lipsync On` to **Mute** and `Face_Ahoge` to **Keep**. Leave outfit layers unlisted. |
-| 03 MMD Expression Editor | Enable **Generate Expressions** and check the 47 entries. Use **Issues** to find missing inputs and **Preview** to inspect expressions in the Scene view. |
-| Check Setup | Resolve errors, then test gestures before a dance, expressions and outfit changes during the dance, and gesture recovery after exit. |
-
-**Check MA Merge Animator (FX)** even when assigned controllers are all On. Accessories with WD Off can freeze MMD expressions. Review the listed layers, then use **Match Avatar WD** or **Match All** to enable MA matching on scene instances. Undo restores the flags. Check accessory behavior after the change. Inactive objects are included. EditorOnly branches are skipped. This pre-build check requires a uniform WD On baseline for matching and cannot predict changes from other build plugins.
-
-**Match Avatar WD on Build** is on by default. Previously saved Off values are preserved. When enabled, Modular Avatar matches eligible appended FX controllers on the build copy when the avatar FX is uniformly WD On. The Inspector marks eligible components with **Will match on build**. Scene components, prefabs and source controllers stay unchanged.
-
-**Animators designed for WD Off may stop working when matching is enabled.** Turn off **Match Avatar WD on Build** or disable the **Avatar MMD Setup** component and rebuild to restore the original MA behavior. Disabling the component also disables SimpleMMD expression and layer setup. Manual **Match Avatar WD**, **Match All** and WD copy changes persist independently and must be undone separately.
-
-**Creating WD copies changes controller assignments in the scene.** SimpleMMD copies saved controllers to `Assets/SimpleMMD Generated`, assigns the copies and resets **Copy Scope** to **Preserve**. By default, it respects WD tags and skips Direct Blend Trees. Undo restores the assignments but leaves the files in place. The build option does not change these assignments.
+**Write Defaults warning.** Matching is enabled on the build copy by default. Accessories designed for WD Off may stop working. See [Write Defaults and recovery](docs/Marycia.md#write-defaults) before changing controller assignments.
 
 ## Language
 
