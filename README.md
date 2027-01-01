@@ -15,6 +15,10 @@ Unity 2022.3.22f1, VRChat Avatars SDK 3.10.6, Modular Avatar 1.20.2, NDMF 1.15.4
    - **소스** — `Assets/SimpleMMD` 폴더와 `Assets/SimpleMMD.meta`를 프로젝트의 Assets에 복사합니다. 하위 .meta 파일을 모두 유지하세요.
 3. 아바타 복제본에서 시작합니다. Modular Avatar의 MMD World Support를 켜고 아바타 바로 아래 빈 오브젝트에 **Simple MMD → Avatar MMD Setup**을 추가합니다. 루트에 직접 추가할 수도 있습니다. 활성 설정은 하나만 둡니다.
 
+## 표시 언어
+
+Avatar MMD Setup과 Preset 인스펙터 상단의 **Language**에서 Auto, English, 日本語 중 선택합니다. Auto는 Unity Editor가 일본어일 때 일본어를 표시하고 그 외에는 영어를 사용합니다. 두 화면은 선택을 공유하며 사용자별 EditorPrefs에 저장합니다. 버튼과 섹션 이름은 가이드와 일치하도록 영어로 유지합니다.
+
 ## Marycia 기본형 설정
 
 **Preset**에서 `Marycia`을 선택하고 아래 순서로 확인합니다. 커스텀 아바타에서는 메시와 FX 이름이 달라질 수 있습니다.

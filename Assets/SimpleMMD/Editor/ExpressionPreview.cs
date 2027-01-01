@@ -56,7 +56,7 @@ namespace OriTree.SimpleMMD
                     if (active == index) strength = next;
                 }
             }
-            if (busy) EditorGUILayout.HelpBox("Stop the other animation preview first.", MessageType.Info);
+            if (busy) EditorGUILayout.HelpBox(UiText.StopPreview, MessageType.Info);
             if (active != index) return;
             if (!valid) { Stop(); return; }
             visible = true;
@@ -78,10 +78,10 @@ namespace OriTree.SimpleMMD
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorUtility.IsPersistent(owner) ||
                 !owner.face || !owner.face.sharedMesh || !owner.gameObject.scene.isLoaded ||
                 owner.face.gameObject.scene != owner.gameObject.scene)
-                throw new InvalidOperationException("Select a scene avatar with an assigned face.");
+                throw new InvalidOperationException(UiText.Scene);
             var avatar = owner.GetComponentInParent<VRC.SDK3.Avatars.Components.VRCAvatarDescriptor>(true);
             if (!avatar || !owner.face.transform.IsChildOf(avatar.transform) || !owner.enabled)
-                throw new InvalidOperationException("Enable setup and assign a face on this avatar.");
+                throw new InvalidOperationException(UiText.Enable);
             var row = owner.settings.mappings[index];
             if (driver && (setup != owner || face != owner.face || mesh != owner.face.sharedMesh || !Running))
                 Stop();
@@ -107,7 +107,7 @@ namespace OriTree.SimpleMMD
 
             if (!driver)
             {
-                if (AnimationMode.InAnimationMode()) throw new InvalidOperationException("Another preview is active.");
+                if (AnimationMode.InAnimationMode()) throw new InvalidOperationException(UiText.Busy);
                 setup = owner;
                 face = owner.face;
                 mesh = src;

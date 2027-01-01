@@ -99,12 +99,12 @@ namespace OriTree.SimpleMMD
             var data = setup.settings;
             if (!ValidLayers(preset.settings.muteInMmd, preset.settings.keepInMmd))
             {
-                EditorUtility.DisplayDialog("Invalid Preset", "Fix empty or duplicate FX names in the preset.", "OK");
+                EditorUtility.DisplayDialog("Invalid Preset", UiText.InvalidPreset, "OK");
                 return;
             }
             if ((data.generate || data.mappings.Length + data.muteInMmd.Length + data.keepInMmd.Length > 0) &&
                 !data.Matches(preset.settings) && !EditorUtility.DisplayDialog("Load Preset",
-                    "Replace local expressions and FX layers with " + preset.name + "?", "Load", "Cancel")) return;
+                    (UiText.Japanese ? $"この Avatar の表情と FX Layers を「{preset.name}」の設定に置き換えますか？" : "Replace local expressions and FX layers with " + preset.name + "?"), "Load", "Cancel")) return;
             LoadPreset(setup, preset);
             serializedObject.Update();
             selectedRow = -1;
@@ -137,8 +137,8 @@ namespace OriTree.SimpleMMD
                 bool invalid = !valid || (p && !loadable);
                 Badge(title, invalid ? Status.Error : loaded ? Status.Ok : Status.Info,
                     invalid ? "Invalid FX" : !p ? "Local" : loaded ? "Loaded" : "Modified");
-                if (!p) Hint("Choose a preset to load expressions and FX layers, or set them up below.");
-                else if (!loaded && Protected(p)) Hint("This preset is read-only. Use Save As to save your edits as a new preset.");
+                if (!p) Hint(UiText.PresetStart);
+                else if (!loaded && Protected(p)) Hint(UiText.ReadOnly);
                 string summary = data.generate ? $"{data.mappings.Length} Expressions" : "Keep existing expressions";
                 EditorGUILayout.LabelField($"{summary}  ·  {data.muteInMmd.Length + data.keepInMmd.Length} FX Layers", EditorStyles.miniLabel);
                 using (new EditorGUILayout.HorizontalScope())
@@ -147,7 +147,7 @@ namespace OriTree.SimpleMMD
                         if (GUILayout.Button("Reload Preset")) ApplyTemplate(setup, p);
                     using (new EditorGUI.DisabledScope(!p || !valid || loaded || Protected(p) || !AssetDatabase.IsOpenForEdit(p)))
                         if (GUILayout.Button("Save Preset") && EditorUtility.DisplayDialog("Save Preset",
-                            "Overwrite expressions and FX layers in " + p.name + "? Other avatars keep their local settings.", "Save", "Cancel"))
+                            (UiText.Japanese ? $"「{p.name}」の表情と FX Layers を上書きしますか？ 他の Avatar の設定は変わりません。" : "Overwrite expressions and FX layers in " + p.name + "? Other avatars keep their local settings."), "Save", "Cancel"))
                             SavePreset(setup, p);
                     using (new EditorGUI.DisabledScope(!valid))
                         if (GUILayout.Button("Save As"))
@@ -166,8 +166,8 @@ namespace OriTree.SimpleMMD
             expressionsOpen = Header(expressionsOpen, "03   MMD Expression Editor", Status.Info,
                 data.generate ? $"{data.mappings.Length} Expressions" : "Keep existing");
             if (!expressionsOpen) return;
-            EditorGUILayout.LabelField("Edits apply to this avatar. Save Preset also saves FX layers.", EditorStyles.wordWrappedMiniLabel);
-            EditorGUILayout.PropertyField(Field("settings.generate"), new GUIContent("Generate Expressions"));
+            EditorGUILayout.LabelField(UiText.EditLocal, EditorStyles.wordWrappedMiniLabel);
+            DrawToggle(serializedObject.FindProperty("settings.generate"), "Generate Expressions");
             source = setup.face ? setup.face.sharedMesh : null;
             if (data.generate) DrawMappings(data, false);
         }
@@ -248,17 +248,17 @@ namespace OriTree.SimpleMMD
                     row.Total < 0 ? "Unsupported" : $"{row.On} / {row.Total}", 65);
             }
             if (report.Unsupported > 0)
-                EditorGUILayout.HelpBox("Unsupported controllers are excluded from the totals. Check the copy scope.", MessageType.Warning);
+                EditorGUILayout.HelpBox(UiText.Unsupported, MessageType.Warning);
             if (report.Total > report.On)
-                EditorGUILayout.HelpBox($"{report.Total - report.On} states have WD Off. Review intentional exceptions before converting.", MessageType.Warning);
+                EditorGUILayout.HelpBox((UiText.Japanese ? $"WD Off が {report.Total - report.On} 件あります。意図的に Off にした項目を変換前に確認してください。" : $"{report.Total - report.On} states have WD Off. Review intentional exceptions before converting."), MessageType.Warning);
         }
 
         public override void OnInspectorGUI()
         {
+            UiText.DrawLanguage();
             serializedObject.Update();
             var setup = (AvatarMMDSetup)target;
             var avatar = setup.GetComponentInParent<VRCAvatarDescriptor>(true);
-
 
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
@@ -268,7 +268,7 @@ namespace OriTree.SimpleMMD
                 wdOpen = Header(wdOpen, "00   Write Defaults", WdStatus(report.On, report.Total, report.Unsupported), report.Summary);
                 if (wdOpen)
                 {
-                    Hint("If all states are On, skip this step. Otherwise, review the controllers before creating copies.");
+                    Hint(UiText.WdSkip);
                     DrawReport(avatar);
                     DrawCopies(setup, avatar);
                 }
@@ -280,7 +280,7 @@ namespace OriTree.SimpleMMD
                     !face ? "Unassigned" : validFace ? $"{face.sharedMesh.blendShapeCount} Shapes" : "Invalid");
                 if (faceOpen)
                 {
-                    Hint("Check that the selected mesh contains the facial expressions. Use Detect to search again.");
+                    Hint(UiText.FaceHint);
                     DrawFace(setup, avatar);
                 }
                 EditorGUILayout.Space(4);
@@ -292,7 +292,7 @@ namespace OriTree.SimpleMMD
                     selected.Length == 0 ? Status.Info : Status.Ok, !valid ? "Check layers" : selected.Length == 0 ? "Auto" : $"{selected.Length} Layers");
                 if (fxOpen)
                 {
-                    Hint("Use + to add a layer. Mute turns it off during MMD. Keep leaves it active.");
+                    Hint(UiText.LayerHint);
                     DrawLayers(names);
                 }
                 EditorGUILayout.Space(4);
@@ -311,11 +311,11 @@ namespace OriTree.SimpleMMD
                     Badge(row, errors > 0 ? Status.Error : warnings > 0 ? Status.Warning : Status.Ok,
                         errors + warnings == 0 ? "Checks passed" : $"{errors} errors, {warnings} warnings");
                     if (errors + warnings == 0 && setup.isActiveAndEnabled && !setup.CompareTag("EditorOnly"))
-                        Hint("Setup runs automatically in Play Mode and when you build the avatar.");
+                        Hint(UiText.Automatic);
                     foreach (var error in checks.Errors) EditorGUILayout.HelpBox(error, MessageType.Error);
                     foreach (var warning in checks.Warnings) EditorGUILayout.HelpBox(warning, MessageType.Warning);
                     if (!wdOpen && (report.Unsupported > 0 || report.On < report.Total))
-                        EditorGUILayout.HelpBox("Expand Write Defaults to review controller warnings.", MessageType.Warning);
+                        EditorGUILayout.HelpBox(UiText.WdWarning, MessageType.Warning);
                 }
                 EditorGUILayout.Space(4);
                 DrawAdvanced(setup, avatar);
@@ -329,19 +329,19 @@ namespace OriTree.SimpleMMD
             details = EditorGUILayout.Foldout(details, "Conversion Options", true);
             if (details)
             {
-                EditorGUILayout.PropertyField(Field("respectWdTags"), new GUIContent("Respect WD Tags"));
-                EditorGUILayout.PropertyField(Field("ignoreDirectTrees"), new GUIContent("Skip Direct Blend Trees"));
-                EditorGUILayout.PropertyField(Field("fillEmptyMotions"), new GUIContent("Fill Empty Motions"));
+                DrawToggle(Field("respectWdTags"), "Respect WD Tags");
+                DrawToggle(Field("ignoreDirectTrees"), "Skip Direct Blend Trees");
+                DrawToggle(Field("fillEmptyMotions"), "Fill Empty Motions");
             }
             bool preserve = scope.enumValueIndex == (int)MmdWriteDefaults.Preserve;
-            EditorGUILayout.HelpBox(preserve ? "Keep current settings. Choose All Assigned to convert all assigned controllers."
-                : "Copies are saved in Assets. Undo restores assignments but leaves the files in place.", MessageType.Info);
+            EditorGUILayout.HelpBox(preserve ? UiText.Preserve
+                : UiText.Copies, MessageType.Info);
             using (new EditorGUI.DisabledScope(!avatar || !avatar.customizeAnimationLayers || report.Rows.Count == 0 || EditorUtility.IsPersistent(setup) || preserve))
                 if (GUILayout.Button("Create and Apply WD On Copies"))
                 {
                     serializedObject.ApplyModifiedProperties();
                     try { copyError = null; Apply(setup, "Assets"); RefreshWd(avatar); }
-                    catch (Exception ex) { copyError = "Could not apply controller copies. See the Console for details."; Debug.LogException(ex, setup); }
+                    catch (Exception ex) { copyError = UiText.CopyError; Debug.LogException(ex, setup); }
                     serializedObject.Update();
                 }
             if (copyError != null) EditorGUILayout.HelpBox(copyError, MessageType.Error);
@@ -363,13 +363,13 @@ namespace OriTree.SimpleMMD
                         if (found) face.objectReferenceValue = found;
                     }
             }
-            if (!string.IsNullOrWhiteSpace(detectionError)) EditorGUILayout.HelpBox(detectionError, MessageType.Warning);
+            if (!string.IsNullOrWhiteSpace(detectionError)) EditorGUILayout.HelpBox(UiText.FaceError(detectionError), MessageType.Warning);
             var renderer = face.objectReferenceValue as SkinnedMeshRenderer;
             if (!renderer)
-                EditorGUILayout.HelpBox("No face assigned. Detection will run at build time.", MessageType.Warning);
+                EditorGUILayout.HelpBox(UiText.DetectAtBuild, MessageType.Warning);
             else if (!renderer.sharedMesh || !avatar || renderer.transform == avatar.transform ||
                      !renderer.transform.IsChildOf(avatar.transform))
-                EditorGUILayout.HelpBox("Select a valid mesh under the avatar root.", MessageType.Error);
+                EditorGUILayout.HelpBox(UiText.InvalidMesh, MessageType.Error);
             else EditorGUILayout.LabelField($"BlendShapes   {renderer.sharedMesh.blendShapeCount}", EditorStyles.miniLabel);
         }
 
@@ -468,12 +468,12 @@ namespace OriTree.SimpleMMD
                 ChangeLayer(lists[mode], mode == 0 ? changed : changed - mute.arraySize, remove ? null : lists[1 - mode]);
                 selectedRow = remove ? -1 : mode == 0 ? selected.Length - 1 : mute.arraySize - 1;
             }
-            EditorGUILayout.LabelField("Unlisted layers follow Modular Avatar settings.", EditorStyles.wordWrappedMiniLabel);
-            if (names.Length == 0) EditorGUILayout.HelpBox("Check the assigned FX controller.", MessageType.Warning);
+            EditorGUILayout.LabelField(UiText.LayerDefault, EditorStyles.wordWrappedMiniLabel);
+            if (names.Length == 0) EditorGUILayout.HelpBox(UiText.Controller, MessageType.Warning);
             else if (names.Distinct().Count() != names.Length)
-                EditorGUILayout.HelpBox("Duplicate FX layer names cannot be added.", MessageType.Warning);
+                EditorGUILayout.HelpBox(UiText.Duplicate, MessageType.Warning);
             if (mute.arraySize > 0)
-                EditorGUILayout.LabelField("Non-seated station detection is active. Other stations may also trigger MMD mode.", EditorStyles.wordWrappedMiniLabel);
+                EditorGUILayout.LabelField(UiText.Station, EditorStyles.wordWrappedMiniLabel);
         }
 
         internal static IEnumerable<AnimatorState> States(AnimatorStateMachine machine) =>

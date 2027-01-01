@@ -14,12 +14,13 @@ namespace OriTree.SimpleMMD
 
         public override void OnInspectorGUI()
         {
+            UiText.DrawLanguage();
             serializedObject.Update();
             var preset = (AvatarMMDPreset)target;
             source = (Mesh)EditorGUILayout.ObjectField("Source Face Mesh", source, typeof(Mesh), false);
             bool readOnly = Protected(preset) || !AssetDatabase.IsOpenForEdit(preset);
-            EditorGUILayout.LabelField(readOnly ? "Read-only preset. Use Save As to edit a copy." :
-                "Template only. Load it on an avatar to apply changes.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField(readOnly ? UiText.Protected :
+                UiText.Template, EditorStyles.wordWrappedMiniLabel);
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
                 if (GUILayout.Button("Save As"))
                 {
@@ -29,7 +30,7 @@ namespace OriTree.SimpleMMD
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
                 using (new EditorGUI.DisabledScope(readOnly))
-                    EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.generate"), new GUIContent("Generate Expressions"));
+                    DrawToggle(serializedObject.FindProperty("settings.generate"), "Generate Expressions");
                 if (preset.settings.generate) DrawMappings(preset.settings, readOnly);
                 fxOpen = EditorGUILayout.Foldout(fxOpen, "FX Overrides", true);
                 if (fxOpen)
@@ -46,6 +47,17 @@ namespace OriTree.SimpleMMD
 
     public abstract class ExpressionEditor : Editor
     {
+        protected static void DrawToggle(SerializedProperty property, string label)
+        {
+            float previous = EditorGUIUtility.labelWidth;
+            try
+            {
+                EditorGUIUtility.labelWidth = Mathf.Max(150, previous);
+                EditorGUILayout.PropertyField(property, new GUIContent(label));
+            }
+            finally { EditorGUIUtility.labelWidth = previous; }
+        }
+
         protected Mesh source;
         internal readonly ExpressionPreview preview = new ExpressionPreview();
 
@@ -60,12 +72,12 @@ namespace OriTree.SimpleMMD
             reason = null;
             if (row == null || string.IsNullOrEmpty(row.target) || duplicates.Contains(row.target))
             {
-                reason = "Enter a unique target name.";
+                reason = UiText.Unique;
                 return State.Invalid;
             }
             if (string.IsNullOrEmpty(row.first) && (row.overwrite || row.blend))
             {
-                reason = "Choose a primary source or disable replacement and blending.";
+                reason = UiText.Primary;
                 return State.Invalid;
             }
             if (!mesh) return State.Unchecked;
@@ -73,7 +85,7 @@ namespace OriTree.SimpleMMD
             if (exists && (!row.overwrite || string.IsNullOrEmpty(row.first))) return State.Existing;
             if (string.IsNullOrEmpty(row.first))
             {
-                reason = "No existing target. Choose a source to generate this expression.";
+                reason = UiText.NoTarget;
                 return State.Missing;
             }
             try
@@ -97,7 +109,7 @@ namespace OriTree.SimpleMMD
         internal static AvatarMMDPreset SaveSettingsAs(AvatarMMDSettings settings, string name)
         {
             var path = EditorUtility.SaveFilePanelInProject("Save Preset As", name, "asset",
-                "Save expressions and FX layers to a new preset.");
+                UiText.Save);
             return string.IsNullOrEmpty(path) ? null : CopyPreset(settings, path);
         }
 
@@ -246,9 +258,9 @@ namespace OriTree.SimpleMMD
             var states = rows.Select((r, i) => Inspect(r, source, index, duplicates, out reasons[i])).ToArray();
             var absent = MmdMeshBuilder.MissingTargets(rows, source);
             int issues = reasons.Count(r => r != null) + absent.Length;
-            if (!source) EditorGUILayout.HelpBox("Select a mesh to check inputs or enter names manually.", MessageType.Info);
+            if (!source) EditorGUILayout.HelpBox(UiText.Mesh, MessageType.Info);
             else EditorGUILayout.LabelField($"{rows.Length} targets    {states.Count(x => x == State.Existing)} existing    " +
-                $"{states.Count(x => x == State.Add)} new    {states.Count(x => x == State.Replace)} replaced    {issues} issues", EditorStyles.boldLabel);
+                $"{states.Count(x => x == State.Add)} new    {states.Count(x => x == State.Replace)} replaced", EditorStyles.wordWrappedLabel);
             using (new EditorGUILayout.HorizontalScope())
             {
                 search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField);
@@ -297,13 +309,13 @@ namespace OriTree.SimpleMMD
                     if (target is AvatarMMDSetup setup)
                         preview.Draw(setup, i, states[i] == State.Existing || states[i] == State.Add || states[i] == State.Replace);
                     if (GUILayout.Button("Remove Mapping", EditorStyles.miniButton) &&
-                        EditorUtility.DisplayDialog("Remove Mapping", "Remove " + data?.target + " from these settings?", "Remove", "Cancel"))
+                        EditorUtility.DisplayDialog("Remove Mapping", (UiText.Japanese ? $"この設定から「{data?.target}」を削除しますか？" : "Remove " + data?.target + " from these settings?"), "Remove", "Cancel"))
                         remove = i;
                 }
             }
             if (absent.Length > 0)
             {
-                EditorGUILayout.HelpBox((source ? "Missing standard targets: " : "Not listed (mesh unchecked): ") +
+                EditorGUILayout.HelpBox((source ? UiText.Missing : UiText.Unchecked) +
                     string.Join(", ", absent), MessageType.Warning);
                 if (!readOnly && GUILayout.Button("Add Missing Targets"))
                 {
@@ -311,7 +323,7 @@ namespace OriTree.SimpleMMD
                     search = "";
                 }
             }
-            if (shown == 0 && absent.Length == 0) EditorGUILayout.LabelField("No matching mappings.", EditorStyles.centeredGreyMiniLabel);
+            if (shown == 0 && absent.Length == 0) EditorGUILayout.LabelField(UiText.Empty, EditorStyles.centeredGreyMiniLabel);
             if (remove >= 0) { preview.Stop(); mappings.DeleteArrayElementAtIndex(remove); }
             if (!readOnly && GUILayout.Button("Add Mapping"))
             {
@@ -329,7 +341,7 @@ namespace OriTree.SimpleMMD
             using (new EditorGUI.DisabledScope(!source || error != null || serializedObject.hasModifiedProperties))
             {
                 if (!GUILayout.Button("Save Face Mesh Copy")) return;
-                var path = EditorUtility.SaveFilePanelInProject("Save Copy", "SimpleMMD Face", "asset", "The source mesh will be preserved.");
+                var path = EditorUtility.SaveFilePanelInProject("Save Copy", "SimpleMMD Face", "asset", UiText.Original);
                 if (string.IsNullOrEmpty(path)) return;
                 var copy = MmdMeshBuilder.Build(source, preset);
                 try { AssetDatabase.CreateAsset(copy, AssetDatabase.GenerateUniqueAssetPath(path)); }

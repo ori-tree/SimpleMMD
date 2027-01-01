@@ -19,20 +19,20 @@ namespace OriTree.SimpleMMD
             var avatar = setup.GetComponentInParent<VRCAvatarDescriptor>(true);
             if (!avatar)
             {
-                checks.Errors.Add("Place the setup on the Avatar Descriptor or a direct child.");
+                checks.Errors.Add(UiText.Placement);
                 return checks;
             }
             var root = avatar.transform;
             try
             {
                 if (SimpleMmdPlugin.FindSetup(root) != setup)
-                    checks.Warnings.Add("This setup is inactive. Enable the component and its GameObject to include it.");
+                    checks.Warnings.Add(UiText.Inactive);
             }
-            catch (InvalidOperationException e) { checks.Errors.Add(e.Message); }
+            catch (InvalidOperationException e) { checks.Errors.Add(UiText.Japanese ? "Avatar 直下またはルートに有効な Avatar MMD Setup を 1 つだけ配置してください。" : e.Message); }
 
             if (root.GetComponentsInChildren<MonoBehaviour>(true).Any(c => c && c.enabled &&
                 c.GetType().FullName == LegacyImporter.LegacyType))
-                checks.Warnings.Add("Legacy MMDSetup found. Disable it after importing the mapping.");
+                checks.Warnings.Add(UiText.Legacy);
             checks.CheckFace(setup, root);
             checks.CheckLayers(setup, avatar);
             return checks;
@@ -44,26 +44,26 @@ namespace OriTree.SimpleMMD
             if (!face)
             {
                 face = setup.DetectFace(out var reason);
-                if (!face) { Errors.Add(reason); return; }
-                Warnings.Add("Using automatic face detection. Click Detect to store the reference.");
+                if (!face) { Errors.Add(UiText.FaceError(reason)); return; }
+                Warnings.Add(UiText.AutoFace);
             }
             if (!face.sharedMesh || face.transform == root || !face.transform.IsChildOf(root))
             {
-                Errors.Add("Select a face mesh under this avatar.");
+                Errors.Add(UiText.Face);
                 return;
             }
             for (var node = face.transform; node != root; node = node.parent)
             {
                 if (string.IsNullOrEmpty(node.name) || node.name.Contains("/") ||
                     node.parent.Cast<Transform>().Count(t => t.name == node.name) != 1)
-                    Errors.Add($"Use a unique, nonempty name without slashes for '{node.name}'.");
+                    Errors.Add((UiText.Japanese ? $"「{node.name}」には / を含まない空欄以外の固有名を指定してください。" : $"Use a unique, nonempty name without slashes for '{node.name}'."));
                 if (node != face.transform && (!node.gameObject.activeSelf || node.GetComponent<Animator>()))
-                    Errors.Add($"Check inactive parents or nested Animators at '{node.name}'.");
+                    Errors.Add((UiText.Japanese ? $"「{node.name}」の親が無効になっていないか、Animator が入れ子になっていないか確認してください。" : $"Check inactive parents or nested Animators at '{node.name}'."));
             }
             var bodies = root.Cast<Transform>().Where(t => t.name == "Body").ToArray();
-            if (bodies.Length > 1) Errors.Add("Multiple Body objects at the root. Rename duplicates.");
+            if (bodies.Length > 1) Errors.Add(UiText.Body);
             else if (bodies.Length == 1 && bodies[0] != face.transform)
-                Warnings.Add("The existing Body will be renamed on the build copy.");
+                Warnings.Add(UiText.Rename);
             var preset = setup.settings;
             if (!preset.generate) return;
             try
@@ -72,11 +72,11 @@ namespace OriTree.SimpleMMD
                 int skipped = preset.mappings.Count(row => string.IsNullOrEmpty(row.first) &&
                     face.sharedMesh.GetBlendShapeIndex(row.target) < 0);
                 skipped += MmdMeshBuilder.MissingTargets(preset.mappings, face.sharedMesh).Length;
-                if (skipped > 0) Warnings.Add($"{skipped} missing targets have no input. Review the MMD Expression Editor.");
+                if (skipped > 0) Warnings.Add((UiText.Japanese ? $"入力がない表情が {skipped} 件あります。MMD Expression Editor を確認してください。" : $"{skipped} missing targets have no input. Review the MMD Expression Editor."));
             }
             catch (Exception e) when (e is ArgumentException || e is NotSupportedException)
             {
-                Errors.Add("Check the face mesh and mapping. " + e.Message);
+                Errors.Add(UiText.Mapping + e.Message);
             }
         }
 
@@ -86,25 +86,25 @@ namespace OriTree.SimpleMMD
             var keep = setup.settings.keepInMmd ?? Array.Empty<string>();
             if (mute.Length + keep.Length == 0) return;
             if (!SimpleMmdInspector.ValidLayers(mute, keep))
-                Errors.Add("Remove empty or duplicate FX overrides with the minus button.");
+                Errors.Add(UiText.Remove);
             if (avatar.GetComponentsInChildren<ModularAvatarVRChatSettings>(true).Any(c => !c.MMDWorldSupport))
-                Errors.Add("Enable MMD World Support in Modular Avatar settings.");
+                Errors.Add(UiText.Support);
             var fx = SimpleMmdInspector.FxController(avatar);
-            if (!fx) { Errors.Add("Assign an FX controller or remove the FX overrides."); return; }
+            if (!fx) { Errors.Add(UiText.Assign); return; }
             var layers = fx.layers;
             foreach (var name in mute.Concat(keep).Distinct().Where(n => !string.IsNullOrWhiteSpace(n)))
             {
                 var matches = layers.Where(l => l.name == name).ToArray();
                 if (matches.Length != 1 || !matches[0].stateMachine)
                 {
-                    Errors.Add($"Select a unique source FX layer for '{name}' or remove its override.");
+                    Errors.Add((UiText.Japanese ? $"「{name}」の FX Layer を一意に指定するか、この設定を削除してください。" : $"Select a unique source FX layer for '{name}' or remove its override."));
                     continue;
                 }
                 if (mute.Contains(name) && matches[0] != layers[0] && !Mathf.Approximately(matches[0].defaultWeight, 1f))
-                    Warnings.Add($"'{name}' starts at weight {matches[0].defaultWeight:0.###}. MMD exit sets it to 1.");
+                    Warnings.Add((UiText.Japanese ? $"「{name}」の初期 weight は {matches[0].defaultWeight:0.###} ですが、MMD 終了時に 1 になります。" : $"'{name}' starts at weight {matches[0].defaultWeight:0.###}. MMD exit sets it to 1."));
                 var controls = matches[0].stateMachine.behaviours.OfType<ModularAvatarMMDLayerControl>().ToArray();
                 if (controls.Length > 1 || controls.Any(c => c.DisableInMMDMode != mute.Contains(name)))
-                    Errors.Add($"Resolve the Modular Avatar MMD override conflict on '{name}'.");
+                    Errors.Add((UiText.Japanese ? $"「{name}」の MMD 設定が Modular Avatar と競合しています。" : $"Resolve the Modular Avatar MMD override conflict on '{name}'."));
             }
         }
     }

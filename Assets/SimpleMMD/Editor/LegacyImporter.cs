@@ -18,7 +18,7 @@ namespace OriTree.SimpleMMD
                 .Where(x => x && x.GetType().FullName == LegacyType).ToArray() : Array.Empty<MonoBehaviour>();
             if (sources.Length != 1)
             {
-                EditorUtility.DisplayDialog("Simple MMD", "Select an object with exactly one MMDSetup component.", "OK");
+                EditorUtility.DisplayDialog("Simple MMD", UiText.Import, "OK");
                 return null;
             }
             var path = EditorUtility.SaveFilePanelInProject("Create Preset", "Avatar MMD Preset", "asset", "Choose a location for the new preset.");
