@@ -2,7 +2,7 @@
 
 Let VRChat MMD worlds animate your avatar’s face while you keep control of outfits and accessories. SimpleMMD uses Modular Avatar and NDMF to prepare facial expressions and mute selected FX layers during a dance.
 
-**1.0.1** · [Download](https://github.com/ori-tree/SimpleMMD/releases/tag/v1.0.1) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+**1.0.2** · [Download](https://github.com/ori-tree/SimpleMMD/releases/tag/v1.0.2) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 ## Installation
 
@@ -23,7 +23,7 @@ Tested with Unity 2022.3.22f1, VRChat Avatars SDK 3.10.6, Modular Avatar 1.20.2 
 
 Install Modular Avatar and NDMF first. Choose one of these methods.
 
-- **Unity package** — Download [SimpleMMD-1.0.1.unitypackage](https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.1/SimpleMMD-1.0.1.unitypackage) and import all files.
+- **Unity package** — Download [SimpleMMD-1.0.2.unitypackage](https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.2/SimpleMMD-1.0.2.unitypackage) and import all files.
 - **Source** — Copy `Assets/SimpleMMD` and `Assets/SimpleMMD.meta` into your project's `Assets` folder. Preserve all nested `.meta` files.
 
 Use only one installation method at a time. Before switching methods, back up the project, move custom presets outside `Assets/SimpleMMD` and remove the old installation.

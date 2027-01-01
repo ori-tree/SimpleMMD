@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Use ハイライト消 for the highlight target in new mappings, MMDSetup imports and the Marycia preset to match Avatar Optimizer. Existing local settings stay unchanged. Reload the preset only if you want to replace local expressions and FX layer selections.
+
 ## 1.0.1
 
 - Choose Auto, English or Japanese for inspector guidance. Button and section names remain in English.

@@ -19,9 +19,9 @@ namespace OriTree.SimpleMMD
 
     public static class LegacyMapping
     {
-        // WataOfuton MMDSetup 2025.02.11 and 2026.02.26 (CC0). Preserve exact Unicode.
+        // WataOfuton MMDSetup 2025.02.11 and 2026.02.26 (CC0). Keep the source order and use AAO's highlight target.
         public static readonly string[] Targets =
-            "まばたき 笑い ウィンク ウィンク右 ウィンク２ ｳｨﾝｸ２右 なごみ はぅ びっくり じと目 ｷﾘｯ なぬ！ 白目 星目 はぁと 瞳大 瞳小 恐ろしい子！ ハイライト消し あ い う え お ん ▲ ∧ ワ □ ω ω□ えー はんっ！ にやり にやり２ にっこり ぺろっ てへぺろ てへぺろ２ 真面目 困る にこり 怒り 上 下 照れ 涙".Split(' ');
+            "まばたき 笑い ウィンク ウィンク右 ウィンク２ ｳｨﾝｸ２右 なごみ はぅ びっくり じと目 ｷﾘｯ なぬ！ 白目 星目 はぁと 瞳大 瞳小 恐ろしい子！ ハイライト消 あ い う え お ん ▲ ∧ ワ □ ω ω□ えー はんっ！ にやり にやり２ にっこり ぺろっ てへぺろ てへぺろ２ 真面目 困る にこり 怒り 上 下 照れ 涙".Split(' ');
 
         public static string Resolve(string stored, int popup, string[] names)
         {

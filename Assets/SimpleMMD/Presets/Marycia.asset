@@ -141,7 +141,7 @@ MonoBehaviour:
       secondPercent: 69.2
       blend: 1
       overwrite: 0
-    - target: "\u30CF\u30A4\u30E9\u30A4\u30C8\u6D88\u3057"
+    - target: "\u30CF\u30A4\u30E9\u30A4\u30C8\u6D88"
       first: Eyelight_Small
       second:
       firstPercent: 100
