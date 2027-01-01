@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Revised 18 of the 47 Marycia expressions. Blushing now changes only cheek color. Small pupils use a weight of 150. Surprise, cartoon eyes and mouth shapes have more distinct poses.
+- Added a Marycia expression preview sheet to the release. Existing avatar settings stay unchanged until you reload the preset.
+
 ## 1.0.2
 
 - New WD On controller copies go to `Assets/SimpleMMD Generated`. Existing copies stay in place.

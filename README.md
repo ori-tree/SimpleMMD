@@ -2,7 +2,7 @@
 
 Let VRChat MMD worlds animate your avatar’s face while you keep control of outfits and accessories. SimpleMMD uses Modular Avatar and NDMF to prepare facial expressions and mute selected FX layers during a dance.
 
-**1.0.2** · [Download](https://github.com/ori-tree/SimpleMMD/releases/tag/v1.0.2) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+**1.0.3** · [Download](https://github.com/ori-tree/SimpleMMD/releases/tag/v1.0.3) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 ## Installation
 
@@ -23,16 +23,18 @@ Tested with Unity 2022.3.22f1, VRChat Avatars SDK 3.10.6, Modular Avatar 1.20.2 
 
 Install Modular Avatar and NDMF first. Choose one of these methods.
 
-- **Unity package** — Download [SimpleMMD-1.0.2.unitypackage](https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.2/SimpleMMD-1.0.2.unitypackage) and import all files.
+- **Unity package** — Download [SimpleMMD-1.0.3.unitypackage](https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.3/SimpleMMD-1.0.3.unitypackage) and import all files.
 - **Source** — Copy `Assets/SimpleMMD` and `Assets/SimpleMMD.meta` into your project's `Assets` folder. Preserve all nested `.meta` files.
 
 Use only one installation method at a time. Before switching methods, back up the project, move custom presets outside `Assets/SimpleMMD` and remove the old installation.
 
 ## Quick start with Marycia
 
+**Updating an existing setup?** Use **Save As** to back up custom settings first. Select **Marycia** and use **Reload Preset** to apply the new expressions and FX layer selections.
+
 Start with a copy of your avatar. Enable **MMD World Support** in Modular Avatar. Create an empty GameObject directly under the avatar root and add **Simple MMD → Avatar MMD Setup**. You can also attach the component to the root itself. Keep only one setup active.
 
-Choose **Marycia** in **Preset**. The preset targets the stock avatar. Customized avatars may use different mesh and FX layer names.
+Choose **Marycia** in **Preset**. [Preview all 47 Marycia expressions](https://github.com/ori-tree/SimpleMMD/releases/download/v1.0.3/Marycia.png). The preset targets the stock avatar. Customized avatars may use different mesh and FX layer names.
 
 | Step | What to do |
 | --- | --- |
