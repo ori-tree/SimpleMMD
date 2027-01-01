@@ -1,0 +1,340 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.IMGUI.Controls;
+using UnityEngine;
+
+namespace OriTree.SimpleMMD
+{
+    [CustomEditor(typeof(AvatarMMDPreset))]
+    internal sealed class PresetEditor : ExpressionEditor
+    {
+        bool fxOpen;
+
+        public override void OnInspectorGUI()
+        {
+            serializedObject.Update();
+            var preset = (AvatarMMDPreset)target;
+            source = (Mesh)EditorGUILayout.ObjectField("Source Face Mesh", source, typeof(Mesh), false);
+            bool readOnly = Protected(preset) || !AssetDatabase.IsOpenForEdit(preset);
+            EditorGUILayout.LabelField(readOnly ? "Read-only preset. Use Save As to edit a copy." :
+                "Template only. Load it on an avatar to apply changes.", EditorStyles.wordWrappedMiniLabel);
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                if (GUILayout.Button("Save As"))
+                {
+                    var copy = SaveAs(preset);
+                    if (copy) Selection.activeObject = copy;
+                }
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                using (new EditorGUI.DisabledScope(readOnly))
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.generate"), new GUIContent("Generate Expressions"));
+                if (preset.settings.generate) DrawMappings(preset.settings, readOnly);
+                fxOpen = EditorGUILayout.Foldout(fxOpen, "FX Overrides", true);
+                if (fxOpen)
+                using (new EditorGUI.DisabledScope(readOnly))
+                {
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.muteInMmd"), true);
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.keepInMmd"), true);
+                }
+                serializedObject.ApplyModifiedProperties();
+            }
+        }
+
+    }
+
+    public abstract class ExpressionEditor : Editor
+    {
+        protected Mesh source;
+        internal readonly ExpressionPreview preview = new ExpressionPreview();
+
+        protected void OnDisable() => preview.Stop();
+        string search = "";
+        bool issuesOnly;
+        enum State { Existing, Add, Replace, Missing, Invalid, Unchecked }
+
+        static State Inspect(ShapeMapping row, Mesh mesh, Dictionary<string,int> index,
+            HashSet<string> duplicates, out string reason)
+        {
+            reason = null;
+            if (row == null || string.IsNullOrEmpty(row.target) || duplicates.Contains(row.target))
+            {
+                reason = "Enter a unique target name.";
+                return State.Invalid;
+            }
+            if (string.IsNullOrEmpty(row.first) && (row.overwrite || row.blend))
+            {
+                reason = "Choose a primary source or disable replacement and blending.";
+                return State.Invalid;
+            }
+            if (!mesh) return State.Unchecked;
+            bool exists = index.ContainsKey(row.target);
+            if (exists && (!row.overwrite || string.IsNullOrEmpty(row.first))) return State.Existing;
+            if (string.IsNullOrEmpty(row.first))
+            {
+                reason = "No existing target. Choose a source to generate this expression.";
+                return State.Missing;
+            }
+            try
+            {
+                MmdMeshBuilder.Validate(mesh, index, row.target, row.first, row.firstPercent);
+                if (row.blend) MmdMeshBuilder.Validate(mesh, index, row.target, row.second, row.secondPercent);
+            }
+            catch (Exception e) when (e is ArgumentException || e is NotSupportedException)
+            {
+                reason = e.Message;
+                return State.Invalid;
+            }
+            return exists ? State.Replace : State.Add;
+        }
+
+        internal static bool Protected(AvatarMMDPreset preset) =>
+            AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(preset)) == "1f4604e191ad98c4b85a7bb178ce1d0b";
+
+        internal static AvatarMMDPreset SaveAs(AvatarMMDPreset preset) => SaveSettingsAs(preset.settings, preset.name + " Copy");
+
+        internal static AvatarMMDPreset SaveSettingsAs(AvatarMMDSettings settings, string name)
+        {
+            var path = EditorUtility.SaveFilePanelInProject("Save Preset As", name, "asset",
+                "Save expressions and FX layers to a new preset.");
+            return string.IsNullOrEmpty(path) ? null : CopyPreset(settings, path);
+        }
+
+        internal static AvatarMMDPreset CopyPreset(AvatarMMDSettings settings, string path)
+        {
+            var copy = CreateInstance<AvatarMMDPreset>();
+            copy.settings = settings.Copy();
+            try
+            {
+                var unique = AssetDatabase.GenerateUniqueAssetPath(path);
+                copy.name = System.IO.Path.GetFileNameWithoutExtension(unique);
+                AssetDatabase.CreateAsset(copy, unique);
+                return copy;
+            }
+            finally { if (!EditorUtility.IsPersistent(copy)) DestroyImmediate(copy); }
+        }
+
+        sealed class ShapePicker : AdvancedDropdown
+        {
+            readonly string[] names;
+            readonly Action<string> select;
+
+            internal ShapePicker(string[] names, Action<string> select) : base(new AdvancedDropdownState())
+            {
+                this.names = names;
+                this.select = select;
+                minimumSize = new Vector2(280, 320);
+            }
+
+            protected override AdvancedDropdownItem BuildRoot()
+            {
+                var root = new AdvancedDropdownItem("Blend Shapes");
+                root.AddChild(new AdvancedDropdownItem("(None)") { id = 0 });
+                for (int i = 0; i < names.Length; i++)
+                    root.AddChild(new AdvancedDropdownItem(names[i]) { id = i + 1 });
+                return root;
+            }
+
+            protected override void ItemSelected(AdvancedDropdownItem item) =>
+                select(item.id == 0 ? "" : names[item.id - 1]);
+        }
+
+        internal static void SetInput(SerializedProperty row, string key, string value)
+        {
+            var name = row.FindPropertyRelative(key);
+            var weight = row.FindPropertyRelative(key + "Percent");
+            if (string.IsNullOrEmpty(name.stringValue) && value.Length > 0 && weight.floatValue == 0)
+                weight.floatValue = 100;
+            name.stringValue = value;
+        }
+
+        protected static UnityEditorInternal.ReorderableList CreateList(string[] items, int selected)
+        {
+            return new UnityEditorInternal.ReorderableList(items, typeof(string), false, false, true, true)
+            {
+                index = Math.Min(selected, items.Length - 1),
+                headerHeight = 2,
+                elementHeight = EditorGUIUtility.singleLineHeight + 4
+            };
+        }
+
+        UnityEditorInternal.ReorderableList SourceList(SerializedProperty row, string[] names, bool existing)
+        {
+            var blend = row.FindPropertyRelative("blend");
+            bool two = !existing && blend.boolValue;
+            var list = CreateList(two ? new[] { "first", "second" } : new[] { "first" }, two ? 1 : 0);
+            list.drawElementCallback = (rect, i, active, focused) =>
+            {
+                rect.y += 2;
+                rect.height = EditorGUIUtility.singleLineHeight;
+                EditorGUI.LabelField(new Rect(rect.x, rect.y, 56, rect.height), two ? "Source " + (i + 1) : "Source");
+                rect.xMin += 60;
+                if (existing)
+                {
+                    EditorGUI.LabelField(rect, row.FindPropertyRelative("target").stringValue);
+                    return;
+                }
+                Input(rect, row, i == 0 ? "first" : "second", names);
+            };
+            list.onCanAddCallback = _ => !existing && !two;
+            list.onAddCallback = _ => blend.boolValue = true;
+            list.onCanRemoveCallback = l => two && l.index == 1;
+            list.onRemoveCallback = _ =>
+            {
+                blend.boolValue = false;
+                row.FindPropertyRelative("second").stringValue = "";
+                row.FindPropertyRelative("secondPercent").floatValue = 100;
+            };
+            return list;
+        }
+
+        void Input(Rect rect, SerializedProperty row, string key, string[] names)
+        {
+            var name = row.FindPropertyRelative(key);
+            var weight = row.FindPropertyRelative(key + "Percent");
+            bool empty = string.IsNullOrEmpty(name.stringValue);
+            var field = new Rect(rect.xMax - 56, rect.y, 56, rect.height);
+            rect.xMax = field.x - 4;
+            if (names == null) EditorGUI.PropertyField(rect, name, GUIContent.none);
+            else
+            {
+                string value = name.stringValue;
+                string label = empty ? "(None)" : Array.IndexOf(names, value) < 0 ? "Missing: " + value : value;
+                if (EditorGUI.DropdownButton(rect, new GUIContent(label, value), FocusType.Keyboard))
+                {
+                    string path = row.propertyPath;
+                    string targetName = row.FindPropertyRelative("target").stringValue;
+                    new ShapePicker(names, choice =>
+                    {
+                        if (!this || !target || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                        serializedObject.Update();
+                        var current = serializedObject.FindProperty(path);
+                        if (current == null || current.FindPropertyRelative("target").stringValue != targetName) return;
+                        SetInput(current, key, choice);
+                        serializedObject.ApplyModifiedProperties();
+                        Repaint();
+                    }).Show(rect);
+                }
+            }
+            if (empty && !string.IsNullOrEmpty(name.stringValue) && weight.floatValue == 0)
+                weight.floatValue = 100;
+            EditorGUI.PropertyField(field, weight, GUIContent.none);
+        }
+
+        internal static SerializedProperty AddRow(SerializedProperty mappings, string targetName)
+        {
+            int i = mappings.arraySize++;
+            var row = mappings.GetArrayElementAtIndex(i);
+            row.FindPropertyRelative("target").stringValue = targetName;
+            foreach (var key in new[] { "first", "second" }) row.FindPropertyRelative(key).stringValue = "";
+            foreach (var key in new[] { "firstPercent", "secondPercent" }) row.FindPropertyRelative(key).floatValue = 100;
+            foreach (var key in new[] { "blend", "overwrite" }) row.FindPropertyRelative(key).boolValue = false;
+            return row;
+        }
+
+        protected void DrawMappings(AvatarMMDSettings preset, bool readOnly)
+        {
+            var rows = preset.mappings ?? Array.Empty<ShapeMapping>();
+            var names = source ? Enumerable.Range(0, source.blendShapeCount).Select(source.GetBlendShapeName).ToArray() : null;
+            var index = new Dictionary<string,int>(StringComparer.Ordinal);
+            if (names != null)
+                for (int i = 0; i < names.Length; i++) index[names[i]] = i;
+            var duplicates = new HashSet<string>(rows.Where(r => r != null).GroupBy(r => r.target)
+                .Where(g => g.Count() > 1).Select(g => g.Key));
+            var reasons = new string[rows.Length];
+            var states = rows.Select((r, i) => Inspect(r, source, index, duplicates, out reasons[i])).ToArray();
+            var absent = MmdMeshBuilder.MissingTargets(rows, source);
+            int issues = reasons.Count(r => r != null) + absent.Length;
+            if (!source) EditorGUILayout.HelpBox("Select a mesh to check inputs or enter names manually.", MessageType.Info);
+            else EditorGUILayout.LabelField($"{rows.Length} targets    {states.Count(x => x == State.Existing)} existing    " +
+                $"{states.Count(x => x == State.Add)} new    {states.Count(x => x == State.Replace)} replaced    {issues} issues", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField);
+                issuesOnly = GUILayout.Toggle(issuesOnly, "Issues (" + issues + ")", EditorStyles.miniButton, GUILayout.Width(90));
+            }
+
+            var mappings = serializedObject.FindProperty("settings.mappings");
+            int remove = -1;
+            int shown = 0;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var data = rows[i];
+                if (issuesOnly && reasons[i] == null) continue;
+                if (search.Length > 0 && !(new[] { data?.target, data?.first, data?.second })
+                    .Any(n => n != null && n.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
+                shown++;
+                var row = mappings.GetArrayElementAtIndex(i);
+                var rect = EditorGUILayout.GetControlRect();
+                rect.xMin += 13;
+                var status = new Rect(rect.xMax - 74, rect.y, 74, rect.height);
+                rect.xMax = status.x;
+                var label = string.IsNullOrEmpty(data?.target) ? "(Unnamed)" : data.target;
+                if (states[i] == State.Existing) label += "    " + data.target;
+                else if (!string.IsNullOrEmpty(data?.first))
+                    label += "    " + data.first + (data.blend ? " + " + data.second : "");
+                row.isExpanded = EditorGUI.Foldout(rect, row.isExpanded, label, true);
+                EditorGUI.LabelField(status, new GUIContent(states[i].ToString(), reasons[i]),
+                    reasons[i] == null ? EditorStyles.miniLabel : EditorStyles.boldLabel);
+                if (!row.isExpanded) continue;
+                using (new EditorGUI.DisabledScope(readOnly))
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    if (reasons[i] != null) EditorGUILayout.HelpBox(reasons[i],
+                        states[i] == State.Invalid ? MessageType.Error : MessageType.Warning);
+                    EditorGUILayout.PropertyField(row.FindPropertyRelative("target"), new GUIContent("MMD Target"));
+                    var overwrite = row.FindPropertyRelative("overwrite");
+                    var targetName = row.FindPropertyRelative("target").stringValue;
+                    bool exists = names != null && Array.IndexOf(names, targetName) >= 0;
+                    EditorGUI.BeginChangeCheck();
+                    EditorGUILayout.PropertyField(overwrite, new GUIContent("Replace Existing"));
+                    if (EditorGUI.EndChangeCheck() && overwrite.boolValue && exists &&
+                        string.IsNullOrEmpty(row.FindPropertyRelative("first").stringValue))
+                        SetInput(row, "first", targetName);
+                    bool existing = exists && !overwrite.boolValue;
+                    using (new EditorGUI.DisabledScope(existing)) SourceList(row, names, existing).DoLayoutList();
+                    if (target is AvatarMMDSetup setup)
+                        preview.Draw(setup, i, states[i] == State.Existing || states[i] == State.Add || states[i] == State.Replace);
+                    if (GUILayout.Button("Remove Mapping", EditorStyles.miniButton) &&
+                        EditorUtility.DisplayDialog("Remove Mapping", "Remove " + data?.target + " from these settings?", "Remove", "Cancel"))
+                        remove = i;
+                }
+            }
+            if (absent.Length > 0)
+            {
+                EditorGUILayout.HelpBox((source ? "Missing standard targets: " : "Not listed (mesh unchecked): ") +
+                    string.Join(", ", absent), MessageType.Warning);
+                if (!readOnly && GUILayout.Button("Add Missing Targets"))
+                {
+                    foreach (var targetName in absent) AddRow(mappings, targetName);
+                    search = "";
+                }
+            }
+            if (shown == 0 && absent.Length == 0) EditorGUILayout.LabelField("No matching mappings.", EditorStyles.centeredGreyMiniLabel);
+            if (remove >= 0) { preview.Stop(); mappings.DeleteArrayElementAtIndex(remove); }
+            if (!readOnly && GUILayout.Button("Add Mapping"))
+            {
+                AddRow(mappings, "").isExpanded = true;
+                search = "";
+                issuesOnly = false;
+            }
+            string error = null;
+            if (source)
+            {
+                try { MmdMeshBuilder.Plan(source, preset, out _, out _, out _); }
+                catch (Exception e) { error = e.Message; }
+            }
+            if (error != null) EditorGUILayout.HelpBox(error, MessageType.Error);
+            using (new EditorGUI.DisabledScope(!source || error != null || serializedObject.hasModifiedProperties))
+            {
+                if (!GUILayout.Button("Save Face Mesh Copy")) return;
+                var path = EditorUtility.SaveFilePanelInProject("Save Copy", "SimpleMMD Face", "asset", "The source mesh will be preserved.");
+                if (string.IsNullOrEmpty(path)) return;
+                var copy = MmdMeshBuilder.Build(source, preset);
+                try { AssetDatabase.CreateAsset(copy, AssetDatabase.GenerateUniqueAssetPath(path)); }
+                finally { if (!EditorUtility.IsPersistent(copy)) DestroyImmediate(copy); }
+            }
+        }
+    }
+}
