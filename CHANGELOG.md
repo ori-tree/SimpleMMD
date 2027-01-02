@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Remember open and closed Inspector sections across selections and Unity restarts.
+
 ## 1.0.5
 
 - Added a Marycia 2P preset with adjusted eyelids, pupil size and smiles.

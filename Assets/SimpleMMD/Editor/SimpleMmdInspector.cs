@@ -11,8 +11,7 @@ namespace OriTree.SimpleMMD
     [CustomEditor(typeof(AvatarMMDSetup))]
     public sealed class SimpleMmdInspector : ExpressionEditor
     {
-        bool wdOpen, faceOpen = true, fxOpen = true, details;
-        internal const string Version = "1.0.5";
+        internal const string Version = "1.0.6";
         [NonSerialized] string detectionError, copyError;
 
         static void Hint(string text) => EditorGUILayout.LabelField(text, EditorStyles.wordWrappedMiniLabel);
@@ -52,13 +51,14 @@ namespace OriTree.SimpleMMD
             }
         }
 
-        static bool Header(bool open, string title, Status status, string text)
+        static bool Header(string key, bool defaultOpen, string title, Status status, string text)
         {
+            bool open = EditorPrefs.GetBool(key, defaultOpen);
             var rect = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight + 4);
             bool result = EditorGUI.BeginFoldoutHeaderGroup(rect, open, title);
             EditorGUI.EndFoldoutHeaderGroup();
             Badge(rect, status, text, EditorStyles.foldoutHeader.CalcSize(new GUIContent(title)).x + 12);
-            return result;
+            return Remember(key, open, result);
         }
 
         static string[] Layers(string[] values) => values ?? Array.Empty<string>();
@@ -69,7 +69,7 @@ namespace OriTree.SimpleMMD
             return !all.Any(string.IsNullOrWhiteSpace) && all.Distinct().Count() == all.Length;
         }
 
-        bool expressionsOpen, advancedOpen;
+        bool expressionsOpen;
 
         internal static void LoadPreset(AvatarMMDSetup setup, AvatarMMDPreset preset)
         {
@@ -163,7 +163,8 @@ namespace OriTree.SimpleMMD
         void DrawExpressions(AvatarMMDSetup setup)
         {
             var data = setup.settings;
-            expressionsOpen = Header(expressionsOpen, "03   MMD Expression Editor", Status.Info,
+            expressionsOpen = Header(FoldoutPrefix + "expressions", false,
+                "03   MMD Expression Editor", Status.Info,
                 data.generate ? $"{data.mappings.Length} Expressions" : "Keep existing");
             if (!expressionsOpen) return;
             EditorGUILayout.LabelField(UiText.EditLocal, EditorStyles.wordWrappedMiniLabel);
@@ -174,8 +175,7 @@ namespace OriTree.SimpleMMD
 
         void DrawAdvanced(AvatarMMDSetup setup, VRCAvatarDescriptor avatar)
         {
-            advancedOpen = EditorGUILayout.Foldout(advancedOpen, "Advanced", true);
-            if (!advancedOpen) return;
+            if (!Foldout(FoldoutPrefix + "advancedOpen", "Advanced")) return;
             EditorGUILayout.LabelField("Version", Version);
             var data = setup.settings;
             DrawMeshCopy(setup.face ? setup.face.sharedMesh : null, data, expressionsOpen);
@@ -225,7 +225,6 @@ namespace OriTree.SimpleMMD
         WdReport report;
         MergeWdReport merges;
         SetupChecks checks;
-        bool initialized;
         double nextCheck;
 
         void RefreshWd(VRCAvatarDescriptor avatar)
@@ -233,8 +232,6 @@ namespace OriTree.SimpleMMD
             report = InspectWd(avatar);
             merges = MergeWdReport.Inspect(avatar);
             checks = SetupChecks.Inspect((AvatarMMDSetup)target);
-            if (!initialized) wdOpen = merges.Count > 0 || report.On < report.Total || report.Unsupported > 0;
-            initialized = true;
             nextCheck = EditorApplication.timeSinceStartup + 2;
         }
 
@@ -276,7 +273,8 @@ namespace OriTree.SimpleMMD
                 int planned = merges.Planned(active && buildMatch.boolValue);
                 int pending = merges.Count - planned;
                 if (pending > 0 && status != Status.Error) status = Status.Warning;
-                wdOpen = Header(wdOpen, "00   Write Defaults", status,
+                bool wdOpen = Header(FoldoutPrefix + "wd", merges.Count > 0 || report.On < report.Total || report.Unsupported > 0,
+                    "00   Write Defaults", status,
                     pending > 0 ? $"Review MA ({pending})" : planned > 0 ? $"On build ({planned})" : report.Summary);
                 if (wdOpen)
                 {
@@ -290,7 +288,8 @@ namespace OriTree.SimpleMMD
                 var face = setup.face;
                 bool validFace = face && face.sharedMesh && avatar && face.transform != avatar.transform &&
                     face.transform.IsChildOf(avatar.transform);
-                faceOpen = Header(faceOpen, "01   Face Setup", !face ? Status.Warning : validFace ? Status.Ok : Status.Error,
+                bool faceOpen = Header(FoldoutPrefix + "face", true,
+                    "01   Face Setup", !face ? Status.Warning : validFace ? Status.Ok : Status.Error,
                     !face ? "Unassigned" : validFace ? $"{face.sharedMesh.blendShapeCount} Shapes" : "Invalid");
                 if (faceOpen)
                 {
@@ -302,7 +301,8 @@ namespace OriTree.SimpleMMD
                 var selected = Layers(setup.settings.muteInMmd).Concat(Layers(setup.settings.keepInMmd)).ToArray();
                 bool valid = ValidLayers(setup.settings.muteInMmd, setup.settings.keepInMmd) &&
                     selected.All(n => names.Count(x => x == n) == 1);
-                fxOpen = Header(fxOpen, "02   FX Layers in MMD", !valid ? Status.Error :
+                bool fxOpen = Header(FoldoutPrefix + "fx", true,
+                    "02   FX Layers in MMD", !valid ? Status.Error :
                     selected.Length == 0 ? Status.Info : Status.Ok, !valid ? "Check layers" : selected.Length == 0 ? "Auto" : $"{selected.Length} Layers");
                 if (fxOpen)
                 {
@@ -341,8 +341,7 @@ namespace OriTree.SimpleMMD
         {
             var scope = Field("writeDefaults");
             EditorGUILayout.PropertyField(scope, new GUIContent("Copy Scope"));
-            details = EditorGUILayout.Foldout(details, "Conversion Options", true);
-            if (details)
+            if (Foldout(FoldoutPrefix + "details", "Conversion Options"))
             {
                 DrawToggle(Field("respectWdTags"), "Respect WD Tags");
                 DrawToggle(Field("ignoreDirectTrees"), "Skip Direct Blend Trees");

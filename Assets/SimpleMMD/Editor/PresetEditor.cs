@@ -10,7 +10,6 @@ namespace OriTree.SimpleMMD
     [CustomEditor(typeof(AvatarMMDPreset))]
     internal sealed class PresetEditor : ExpressionEditor
     {
-        bool fxOpen, advancedOpen;
 
         public override void OnInspectorGUI()
         {
@@ -32,15 +31,13 @@ namespace OriTree.SimpleMMD
                 using (new EditorGUI.DisabledScope(readOnly))
                     DrawToggle(serializedObject.FindProperty("settings.generate"), "Generate Expressions");
                 if (preset.settings.generate) DrawMappings(preset.settings, readOnly);
-                fxOpen = EditorGUILayout.Foldout(fxOpen, "FX Overrides", true);
-                if (fxOpen)
+                if (Foldout(FoldoutPrefix + "preset.fxOpen", "FX Overrides"))
                 using (new EditorGUI.DisabledScope(readOnly))
                 {
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.muteInMmd"), true);
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("settings.keepInMmd"), true);
                 }
-                advancedOpen = EditorGUILayout.Foldout(advancedOpen, "Advanced", true);
-                if (advancedOpen) DrawMeshCopy(source, preset.settings, true);
+                if (Foldout(FoldoutPrefix + "preset.advancedOpen", "Advanced")) DrawMeshCopy(source, preset.settings, true);
                 serializedObject.ApplyModifiedProperties();
             }
         }
@@ -49,6 +46,20 @@ namespace OriTree.SimpleMMD
 
     public abstract class ExpressionEditor : Editor
     {
+        protected const string FoldoutPrefix = "io.github.ori-tree.simple-mmd.foldout.";
+
+        protected static bool Remember(string key, bool previous, bool current)
+        {
+            if (previous != current) EditorPrefs.SetBool(key, current);
+            return current;
+        }
+
+        protected static bool Foldout(string key, string title)
+        {
+            bool open = EditorPrefs.GetBool(key, false);
+            return Remember(key, open, EditorGUILayout.Foldout(open, title, true));
+        }
+
         protected static void DrawToggle(SerializedProperty property, string label)
         {
             float previous = EditorGUIUtility.labelWidth;
