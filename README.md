@@ -1,38 +1,34 @@
 # SimpleMMD
 
-Non-destructive MMD facial expressions for VRChat avatars. Keep control of outfits and accessories during dances.
+**Easy MMD setup for Marycia!**
 
-VRChat の MMD ワールドで、衣装やアクセサリーを切り替えながらダンスに合わせた表情を楽しめます。 [**日本語ガイド**](docs/Guide.ja.md)
+- Create missing MMD expressions from existing blendshapes. Marycia preset included.
+- Set up with Modular Avatar. No extra MMD tools needed.
+- Keep your outfits and accessories from resetting during MMD!
 
-[**Install with VCC**](https://ori-tree.github.io/SimpleMMD/docs/install.html) · [**Screenshot Guide**](docs/Guide.md) · [Releases](https://github.com/ori-tree/SimpleMMD/releases/latest) · [Changelog](CHANGELOG.md)
+**Marycia の MMD 対応をもっと簡単に！**
+
+- 既存のシェイプキーを組み合わせて、足りない表情を作成（Marycia 用プリセット付き）
+- Modular Avatar（MA）で簡単導入。ほかの MMD ツールは不要
+- MMD 中に衣装やアクセサリーが初期状態に戻る問題を解決！
+
+[**Install with VCC**](https://ori-tree.github.io/SimpleMMD/docs/install.html) · [**Screenshot Guide**](docs/Guide.md) · [**日本語ガイド**](docs/Guide.ja.md)
 
 <img src="docs/images/setup.png" alt="Simple MMD Avatar Setup with the Marycia preset loaded" width="420"> <img src="docs/images/heart.png" alt="Marycia preview of the heart eyes expression" width="275">
 
 [Marycia ©BeroarN · View all 47 expressions](docs/Marycia.md) · Avatar not included.
 
-## Installation
-
-1. In VCC, add the [Modular Avatar repository](https://vpm.nadena.dev/vpm.json).
-2. [Add SimpleMMD to VCC](https://ori-tree.github.io/SimpleMMD/docs/install.html) or paste this URL into **Settings → Packages → Add Repository**.
-
-   ```text
-   https://ori-tree.github.io/SimpleMMD/index.json
-   ```
-
-3. Open **Manage Project** and install **SimpleMMD**.
-
-[Installation guide](docs/Guide.md)
-
 ## Quick Start
 
-1. Drag the blue **Simple MMD** cube from **Project → Packages → SimpleMMD** onto your avatar in **Hierarchy**.
-2. Select **Simple MMD** under your avatar and choose the **Marycia** preset or set up your own expressions.
-3. Follow **00–03** and click **Check Setup**. To skip the in-game button, uncheck **Simple MMD Menu**.
+1. Drag **Packages → SimpleMMD → Simple MMD** onto your avatar.
+2. Assign **Presets → Marycia** to **Preset** in the Inspector.
+3. Follow steps **00–03**, then click **Check Setup**.
 
-> [!WARNING]
+FaceEmo works with its default settings. Other avatars need their own expression mappings.
+
 > Write Defaults matching is on by default and may affect WD Off accessories. [How to revert](docs/Guide.md#write-defaults)
 
-[**Screenshot Guide →**](docs/Guide.md) · [Troubleshooting](docs/Guide.md#troubleshooting)
+[Releases](https://github.com/ori-tree/SimpleMMD/releases/latest) · [Changelog](CHANGELOG.md) · [Troubleshooting](docs/Guide.md#troubleshooting)
 
 ## License
 

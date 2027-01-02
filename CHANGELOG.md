@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Automatically pause FaceEmo expressions during MMD with the default FaceEmo 1.7.0 setup.
+
 ## 1.0.4
 
 - Drag the Simple MMD prefab onto an avatar to add setup and an optional Disable MMD toggle.

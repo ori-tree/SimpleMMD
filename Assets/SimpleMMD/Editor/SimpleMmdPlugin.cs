@@ -174,6 +174,50 @@ namespace OriTree.SimpleMMD
                     edge.Duration = 0;
                 }
             }
+            ConnectFaceEmo(fx, initial, normal, mmd);
+        }
+
+        // Extend the generated FaceEmo graph without taking ownership of its force or dance switches.
+        static void ConnectFaceEmo(VirtualAnimatorController fx, VirtualState initial, VirtualState normal, VirtualState mmd)
+        {
+            const string signal = "__SimpleMMD/FaceEmoActive";
+            var candidates = fx.Layers.Where(l => l.Name.EndsWith("BYPASS", StringComparison.Ordinal)).ToArray();
+            if (candidates.Length != 1 || fx.Parameters.ContainsKey(signal) ||
+                fx.Layers.Any(l => l.Name.EndsWith("DANCE GIMICK CONTROL", StringComparison.Ordinal))) return;
+
+            var states = candidates[0].StateMachine?.AllStates().ToArray();
+            if (states == null || !states.Any(s => s.Name == "in DANCE")) return;
+            VirtualState Find(string name) => states.Count(s => s.Name == name) == 1
+                ? states.First(s => s.Name == name) : null;
+            var off = Find("DISABLE");
+            var on = Find("ENABLE");
+            if (off == null || on == null) return;
+
+            bool Drives(VirtualState state, float value) => state.Behaviours.OfType<VRCAvatarParameterDriver>()
+                .SelectMany(d => d.parameters).Any(p => p.name != null && p.name.EndsWith("CN_BYPASS", StringComparison.Ordinal)
+                    && p.type == VRC_AvatarParameterDriver.ChangeType.Set && p.value == value);
+            var exits = on.Transitions.Where(t => t.DestinationState == off).ToArray();
+            if (!Drives(off, 0) || !Drives(on, 1) || exits.Length != 1 ||
+                !off.Transitions.Any(t => t.DestinationState == on)) return;
+
+            fx.Parameters = fx.Parameters.Add(signal, new AnimatorControllerParameter
+                { name = signal, type = AnimatorControllerParameterType.Bool });
+            foreach (var state in new[] { initial, normal, mmd })
+            {
+                var driver = ScriptableObject.CreateInstance<VRCAvatarParameterDriver>();
+                driver.parameters.Add(new VRC_AvatarParameterDriver.Parameter
+                    { name = signal, type = VRC_AvatarParameterDriver.ChangeType.Set, value = state == mmd ? 1 : 0 });
+                state.Behaviours = state.Behaviours.Add(driver);
+            }
+
+            var enter = VirtualStateTransition.Create();
+            enter.SetDestination(on);
+            enter.ExitTime = null;
+            enter.Duration = 0;
+            enter.Conditions = ImmutableList.Create(new AnimatorCondition { parameter = signal, mode = AnimatorConditionMode.If });
+            off.Transitions = off.Transitions.Add(enter);
+            exits[0].Conditions = exits[0].Conditions.Add(new AnimatorCondition
+                { parameter = signal, mode = AnimatorConditionMode.IfNot });
         }
 
         internal static void Apply(BuildContext ctx)

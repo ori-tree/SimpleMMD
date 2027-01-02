@@ -12,7 +12,7 @@ namespace OriTree.SimpleMMD
     public sealed class SimpleMmdInspector : ExpressionEditor
     {
         bool wdOpen, faceOpen = true, fxOpen = true, details;
-        internal const string Version = "1.0.4";
+        internal const string Version = "1.0.5";
         [NonSerialized] string detectionError, copyError;
 
         static void Hint(string text) => EditorGUILayout.LabelField(text, EditorStyles.wordWrappedMiniLabel);
