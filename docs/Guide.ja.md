@@ -36,7 +36,7 @@
 
 ### 3. プリセットを選ぶ
 
-**Hierarchy** で **Simple MMD** を選び、**Project → Packages → SimpleMMD → Presets** の **Marycia** を **Inspector → Preset** にドラッグします。**Loaded** と表示されればOKです。
+**Hierarchy** で **Simple MMD** を選び、**Project → Packages → SimpleMMD → Presets** の **Marycia**（2P 版は **Marycia 2P**）を **Inspector → Preset** にドラッグします。**Loaded** と表示されればOKです。
 
 ![Marycia のプリセット](images/preset.png)
 ![プリセットを入れる欄](images/empty.png)

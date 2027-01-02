@@ -2,13 +2,13 @@
 
 **Easy MMD setup for Marycia!**
 
-- Create missing MMD expressions from existing blendshapes. Marycia preset included.
+- Create missing MMD expressions from existing blendshapes. Presets included for Marycia and Marycia 2P.
 - Set up with Modular Avatar. No extra MMD tools needed.
 - Keep your outfits and accessories from resetting during MMD!
 
 **Marycia の MMD 対応をもっと簡単に！**
 
-- 既存のシェイプキーを組み合わせて、足りない表情を作成（Marycia 用プリセット付き）
+- 既存のシェイプキーを組み合わせて、足りない表情を作成（Marycia・Marycia 2P 用プリセット付き）
 - Modular Avatar（MA）で簡単導入。ほかの MMD ツールは不要
 - MMD 中に衣装やアクセサリーが初期状態に戻る問題を解決！
 
@@ -21,7 +21,7 @@
 ## Quick Start
 
 1. Drag **Packages → SimpleMMD → Simple MMD** onto your avatar.
-2. Assign **Presets → Marycia** to **Preset** in the Inspector.
+2. Assign **Presets → Marycia** or **Marycia 2P** to **Preset** in the Inspector.
 3. Follow steps **00–03**, then click **Check Setup**.
 
 FaceEmo works with its default settings. Other avatars need their own expression mappings.
@@ -32,7 +32,7 @@ FaceEmo works with its default settings. Other avatars need their own expression
 
 ## License
 
-[MIT](LICENSE) © [ori-tree](https://github.com/ori-tree). The Marycia preview is excluded.
+[MIT](LICENSE) © [ori-tree](https://github.com/ori-tree). The Marycia previews are excluded.
 
 ## Acknowledgments
 

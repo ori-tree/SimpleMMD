@@ -2,6 +2,8 @@
 
 ## 1.0.5
 
+- Added a Marycia 2P preset with adjusted eyelids, pupil size and smiles.
+- Preview now uses the same mesh generation as the build, including replaced shapes and nonzero starting weights.
 - Automatically pause FaceEmo expressions during MMD with the default FaceEmo 1.7.0 setup.
 
 ## 1.0.4

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,6 +16,9 @@ namespace OriTree.SimpleMMD
         SkinnedMeshRenderer face;
         Mesh mesh;
         AvatarMMDSettings sampled;
+        GameObject previewObject;
+        Mesh generated;
+        internal SkinnedMeshRenderer Output { get; private set; }
         float strength = 100;
         float sampledStrength;
         int active = -1;
@@ -87,30 +89,19 @@ namespace OriTree.SimpleMMD
                 Stop();
 
 
-            var src = owner.face.sharedMesh;
-            var settings = new AvatarMMDSettings { generate = true, mappings = new[] { row } };
-            if (driver && active == index && sampled.Matches(settings) && sampledStrength == amount) return;
-            MmdMeshBuilder.Plan(src, settings, out var names, out var edits, out _);
-            var values = new Dictionary<string, float>();
-            void Add(string key, float weight)
+            if (driver && (!Output || !generated || !sampled.Matches(owner.settings)))
             {
-                values.TryGetValue(key, out float previous);
-                values[key] = previous + src.GetBlendShapeFrameWeight(names[key], 0) * (weight / 100f) * (amount / 100f);
+                Stop();
+                visible = true;
+                strength = amount;
             }
-            if (edits.Count == 0) values.Add(row.target, amount);
-            else
-            {
-                Add(row.first, row.firstPercent);
-                if (row.blend) Add(row.second, row.secondPercent);
-                if (names.ContainsKey(row.target) && !values.ContainsKey(row.target)) values.Add(row.target, 0);
-            }
-
+            if (driver && active == index && sampledStrength == amount) return;
             if (!driver)
             {
                 if (AnimationMode.InAnimationMode()) throw new InvalidOperationException(UiText.Busy);
                 setup = owner;
                 face = owner.face;
-                mesh = src;
+                mesh = face.sharedMesh;
                 driver = ScriptableObject.CreateInstance<AnimationModeDriver>();
                 driver.hideFlags = HideFlags.HideAndDontSave;
                 clip = new AnimationClip { hideFlags = HideFlags.HideAndDontSave };
@@ -124,23 +115,48 @@ namespace OriTree.SimpleMMD
                 EditorSceneManager.sceneClosing += OnClose;
                 Undo.undoRedoPerformed += Stop;
                 EditorApplication.update += Guard;
+
+                // Keep the source mesh and serialized weights untouched, including on prefab instances.
+                try
+                {
+                    sampled = owner.settings.Copy();
+                    generated = MmdMeshBuilder.Build(mesh, sampled);
+                    generated.hideFlags = HideFlags.HideAndDontSave;
+                    previewObject = EditorUtility.CreateGameObjectWithHideFlags("SimpleMMD Preview",
+                        HideFlags.HideAndDontSave, typeof(SkinnedMeshRenderer));
+                    SceneManager.MoveGameObjectToScene(previewObject, face.gameObject.scene);
+                    previewObject.transform.SetParent(face.transform, false);
+                    previewObject.layer = face.gameObject.layer;
+                    Output = previewObject.GetComponent<SkinnedMeshRenderer>();
+                    EditorUtility.CopySerialized(face, Output);
+                    Output.sharedMesh = generated;
+                    for (int i = 0; i < generated.blendShapeCount; i++)
+                        Output.SetBlendShapeWeight(i, i < mesh.blendShapeCount ? face.GetBlendShapeWeight(i) : 0);
+
+                    AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(SkinnedMeshRenderer),
+                        "m_Enabled"), AnimationCurve.Constant(0, 1, 0));
+                    AnimationMode.BeginSampling();
+                    try { AnimationMode.SampleAnimationClip(face.gameObject, clip, 0); }
+                    finally { AnimationMode.EndSampling(); }
+                }
+                catch { Stop(); throw; }
             }
-            clip.ClearCurves();
-            foreach (var item in values)
-                AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(SkinnedMeshRenderer),
-                    "blendShape." + item.Key), AnimationCurve.Constant(0, 1, item.Value));
-            AnimationMode.BeginSampling();
-            try { AnimationMode.SampleAnimationClip(face.gameObject, clip, 0); }
-            finally { AnimationMode.EndSampling(); }
+            if (active >= 0 && active != index)
+            {
+                int previous = generated.GetBlendShapeIndex(sampled.mappings[active].target);
+                Output.SetBlendShapeWeight(previous, previous < mesh.blendShapeCount ? face.GetBlendShapeWeight(previous) : 0);
+            }
+            int target = generated.GetBlendShapeIndex(row.target);
+            if (target < 0) { Stop(); throw new InvalidOperationException("Missing expression: " + row.target); }
+            Output.SetBlendShapeWeight(target, amount);
             active = index;
-            sampled = settings.Copy();
             sampledStrength = amount;
             SceneView.RepaintAll();
         }
 
         void Guard()
         {
-            if (Selection.activeInstanceID != selection || !Running || !setup || !setup.enabled || !face || face != setup.face ||
+            if (Selection.activeInstanceID != selection || !Running || !Output || !generated || !setup || !setup.enabled || !face || face != setup.face ||
                 !mesh || mesh != face.sharedMesh || !setup.settings.generate ||
                 EditorApplication.isPlayingOrWillChangePlaymode) Stop();
         }
@@ -166,6 +182,11 @@ namespace OriTree.SimpleMMD
             try { if (Running) AnimationMode.StopAnimationMode(driver); }
             finally
             {
+                if (previewObject) Object.DestroyImmediate(previewObject);
+                if (generated) Object.DestroyImmediate(generated);
+                previewObject = null;
+                Output = null;
+                generated = null;
                 if (clip) Object.DestroyImmediate(clip);
                 if (driver) Object.DestroyImmediate(driver);
                 driver = null;

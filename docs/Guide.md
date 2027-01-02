@@ -36,7 +36,7 @@ Drag **Simple MMD** onto your avatar in **Hierarchy** (here, **bn0010_Marycia**)
 
 ### 3. Select a preset
 
-Select **Simple MMD** in **Hierarchy**. Drag **Marycia** from **Project → Packages → SimpleMMD → Presets** into **Inspector → Preset**. Look for **Loaded**.
+Select **Simple MMD** in **Hierarchy**. Drag **Marycia** (or **Marycia 2P** for the 2P model) from **Project → Packages → SimpleMMD → Presets** into **Inspector → Preset**. Look for **Loaded**.
 
 ![Marycia preset](images/preset.png)
 ![Drop the preset here](images/empty.png)
