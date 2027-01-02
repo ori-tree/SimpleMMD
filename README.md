@@ -26,7 +26,7 @@
 
 FaceEmo works with its default settings. Other avatars need their own expression mappings.
 
-> Write Defaults matching is on by default and may affect WD Off accessories. [How to revert](docs/Guide.md#write-defaults)
+> [WD Off layers during MMD](docs/Guide.md#write-defaults)
 
 [Releases](https://github.com/ori-tree/SimpleMMD/releases/latest) · [Changelog](CHANGELOG.md) · [Troubleshooting](docs/Guide.md#troubleshooting)
 

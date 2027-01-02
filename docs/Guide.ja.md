@@ -76,8 +76,8 @@
 ## 困ったときは
 
 - **タブが見つからない** — **Window → General** から必要なタブを開きます。
-- **表情が動かない** — **MA Merge Animator (FX)** に WD Off のアクセサリーがないか、Modular Avatar の **MMD World Support** が有効かを確認してください。
-- **衣装が元に戻る** — 衣装のレイヤーを **Mute** から外し、FX 全体を無効にする古い設定が残っていないか確認してください。
+- **表情が動かない** — **Mute WD Off Layers in MMD** が有効で **Mute** の Layer が 1 つ以上あること、**MA Merge Animator (FX)** に対象外の WD Off Layer が残っていないこと、Modular Avatar の **MMD World Support** が有効なことを確認してください。
+- **衣装やアクセサリーが元に戻る** — 衣装の Layer を **Mute** から外してください。WD Off の Layer が MMD 中に初期状態へ戻る場合は、**Keep** に追加するか **Mute WD Off Layers in MMD** をオフにします。FX 全体を無効にする古い設定も確認してください。
 - **MMD 以外でジェスチャーが効かない** — **Disable MMD** をオンにしてみてください。立ち姿勢の Station でも MMD と判定される場合があります。
 
 <a name="write-defaults"></a>
@@ -87,7 +87,7 @@
 
 WD Off が必要な場合はコピーを作成せず、元の設定のままにしてください。
 
-**Match Avatar WD on Build** は初期設定で有効です。アバターの FX がすべて WD On の場合、対象のアクセサリーもビルド時に WD On に合わせます。WD Off を前提としたアクセサリーが動かなくなった場合は、この設定または **Simple MMD Avatar Setup** を無効にして再ビルドしてください。
+**Mute WD Off Layers in MMD** は初期設定で有効です。FX Layer を 1 つ以上 Mute にすると、WD Off の State を含む Layer も MMD 中だけ停止し、終了時に初期 Weight に戻ります。アクセサリーが一時的に初期状態に戻る場合があります。Keep、先頭の Layer、外部から Weight を制御する Layer は対象外です。WD 設定は変更しません。
 
 手動でコピーを作成した場合は、**Edit → Undo** で割り当てを元に戻せます。コピーしたファイルは残ります。
 

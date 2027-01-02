@@ -174,7 +174,48 @@ namespace OriTree.SimpleMMD
                     edge.Duration = 0;
                 }
             }
+            if (setup.muteWdOffInMmd)
+                MuteWdOffLayers(service.ControllerContext, fx, setup, normal, mmd);
             ConnectFaceEmo(fx, initial, normal, mmd);
+        }
+
+        static void MuteWdOffLayers(VirtualControllerContext context, VirtualAnimatorController fx,
+            AvatarMMDSetup setup, VirtualState normal, VirtualState mmd)
+        {
+            var keep = setup.settings.keepInMmd ?? Array.Empty<string>();
+            var layers = fx.Layers.ToArray();
+            var controlled = mmd.Behaviours.OfType<VRCAnimatorLayerControl>()
+                .Where(c => c.playable == VRC_AnimatorLayerControl.BlendableLayer.FX)
+                .Select(c => c.layer).ToHashSet();
+            // Other playable layers can also change FX weights. We cannot snapshot them at runtime.
+            var driven = context.GetAllControllers().SelectMany(c => c.AllReachableNodes())
+                .OfType<VirtualState>().SelectMany(s => s.Behaviours).OfType<VRCAnimatorLayerControl>()
+                .Where(c => c.playable == VRC_AnimatorLayerControl.BlendableLayer.FX)
+                .Select(c => c.layer).ToHashSet();
+            foreach (var layer in layers)
+            {
+                var index = layer.VirtualLayerIndex;
+                if (controlled.Contains(index) || keep.Contains(layer.Name) || layer.StateMachine?.AllStates().Contains(mmd) == true) continue;
+                var source = layer.SyncedLayerIndex < 0 ? layer :
+                    layers.FirstOrDefault(l => l.VirtualLayerIndex == layer.SyncedLayerIndex);
+                if (source?.StateMachine == null || !source.StateMachine.AllStates().Any(s => !s.WriteDefaultValues))
+                    continue;
+                if (layer == layers[0] || driven.Contains(index))
+                {
+                    Debug.LogWarning($"Simple MMD: cannot safely restore the base or externally controlled FX layer '{layer.Name}'. Skipping WD Off mute.", setup);
+                    continue;
+                }
+                if (layer.DefaultWeight == 0) continue;
+                foreach (var state in new[] { mmd, normal })
+                {
+                    var control = ScriptableObject.CreateInstance<VRCAnimatorLayerControl>();
+                    control.playable = VRC_AnimatorLayerControl.BlendableLayer.FX;
+                    control.layer = index;
+                    control.goalWeight = state == mmd ? 0 : layer.DefaultWeight;
+                    control.blendDuration = 0;
+                    state.Behaviours = state.Behaviours.Add(control);
+                }
+            }
         }
 
         // Extend the generated FaceEmo graph without taking ownership of its force or dance switches.

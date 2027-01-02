@@ -48,9 +48,9 @@ namespace OriTree.SimpleMMD
         internal static string EditLocal => Japanese
             ? "変更はこの Avatar に反映されます。Save Preset では FX Layers も保存されます。"
             : "Edits apply to this avatar. Save Preset also saves FX layers.";
-        internal static string BuildMatch => Japanese
-            ? "Build 時のみ MA の WD を合わせます。WD Off 前提の Animator は動作しなくなる場合があります。この設定を Off にして再 Build すると元に戻ります。"
-            : "Build copy only. Animators designed for WD Off may stop working. Turn this option off and rebuild to restore their original settings.";
+        internal static string MuteWdOff => Japanese
+            ? "MMD 中のみ、WD Off の State を含む FX Layer を停止します。アクセサリーが初期状態に戻る場合があります。FX Layers で Mute を 1 つ以上指定してください。"
+            : "During MMD, mute eligible FX layers with any WD Off state. Accessories may reset temporarily. Select at least one Mute layer in FX Layers.";
 
         internal static string MergeWarning => Japanese
             ? "追加 FX の WD Off で MMD 表情が止まる場合があります。Match Avatar WD はこの Avatar の MA 設定を変更します。通常時の動作も確認してください。"

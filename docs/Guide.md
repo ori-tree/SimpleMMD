@@ -76,8 +76,8 @@ Upload your avatar as usual. MMD mode activates automatically in supported world
 ## Troubleshooting
 
 - **Missing a tab?** Open it from **Window → General**.
-- **Expressions freeze** — Check **MA Merge Animator (FX)** for WD Off accessories and confirm that Modular Avatar’s **MMD World Support** is enabled.
-- **Outfits reset** — Remove outfit layers from **Mute** and check for older controllers that disable all FX.
+- **Expressions freeze** — Confirm **Mute WD Off Layers in MMD** is on with at least one **Mute** layer, check **MA Merge Animator (FX)** for excluded WD Off layers, and confirm Modular Avatar’s **MMD World Support** is enabled.
+- **Outfits or accessories reset** — Remove outfit layers from **Mute**. If a WD Off layer resets during MMD, add it to **Keep** or turn off **Mute WD Off Layers in MMD**. Also check for older controllers that disable all FX.
 - **Gestures stop outside MMD** — Try turning on **Disable MMD**. Other standing stations can also trigger detection.
 
 <a name="write-defaults"></a>
@@ -87,7 +87,7 @@ Upload your avatar as usual. MMD mode activates automatically in supported world
 
 If your animations require WD Off, skip the copy step and keep your original settings.
 
-**Match Avatar WD on Build** is on by default. If the avatar’s FX controller uses WD On throughout, compatible accessories follow it during the build. Accessories designed for WD Off may stop working. Turn off this option or disable **Simple MMD Avatar Setup** and rebuild to undo the matching.
+**Mute WD Off Layers in MMD** is on by default. With at least one FX layer set to Mute, layers with any WD Off state are muted during MMD and return to their default weights on exit. Accessories may temporarily reset. Keep, the base layer and externally controlled layers are excluded. Write Defaults stay unchanged.
 
 For manual copies, **Edit → Undo** restores the previous assignments. The copied files remain.
 

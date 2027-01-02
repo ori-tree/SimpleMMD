@@ -11,7 +11,7 @@ namespace OriTree.SimpleMMD
     [CustomEditor(typeof(AvatarMMDSetup))]
     public sealed class SimpleMmdInspector : ExpressionEditor
     {
-        internal const string Version = "1.0.6";
+        internal const string Version = "1.0.7";
         [NonSerialized] string detectionError, copyError;
 
         static void Hint(string text) => EditorGUILayout.LabelField(text, EditorStyles.wordWrappedMiniLabel);
@@ -269,19 +269,20 @@ namespace OriTree.SimpleMMD
                 DrawPreset(setup);
                 var status = WdStatus(report.On, report.Total, report.Unsupported);
                 bool active = setup.isActiveAndEnabled && !setup.CompareTag("EditorOnly");
-                var buildMatch = Field(nameof(AvatarMMDSetup.matchAvatarWdOnBuild));
-                int planned = merges.Planned(active && buildMatch.boolValue);
+                var muteOption = Field(nameof(AvatarMMDSetup.muteWdOffInMmd));
+                bool relay = active && setup.settings.muteInMmd?.Length > 0;
+                int planned = merges.Planned(relay && muteOption.boolValue);
                 int pending = merges.Count - planned;
                 if (pending > 0 && status != Status.Error) status = Status.Warning;
                 bool wdOpen = Header(FoldoutPrefix + "wd",
                     "00   Write Defaults", status,
-                    pending > 0 ? $"Review MA ({pending})" : planned > 0 ? $"On build ({planned})" : report.Summary);
+                    pending > 0 ? $"Review MA ({pending})" : planned > 0 ? $"WD Off ({planned})" : report.Summary);
                 if (wdOpen)
                 {
                     Hint(UiText.WdSkip);
                     DrawReport(avatar);
                     DrawCopies(setup, avatar);
-                    merges.Draw(avatar, buildMatch, active);
+                    merges.Draw(avatar, muteOption, relay);
                     if (GUI.changed) nextCheck = 0;
                 }
                 EditorGUILayout.Space(4);

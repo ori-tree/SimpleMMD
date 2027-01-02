@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7
+
+- Replaced **Match Avatar WD on Build** with **Mute WD Off Layers in MMD** (on by default). Existing saved settings migrate automatically.
+- During MMD, eligible FX layers with any WD Off state are muted to Weight 0 and restored to their default weight on exit. Original Write Defaults settings stay unchanged.
+- Excludes explicit Keep layers, existing MMD-controlled layers, the base layer, and externally controlled FX layers, logging warnings for layers that cannot be safely restored.
+- Accessories on muted layers may temporarily reset during MMD.
+
 ## 1.0.6
 
 - Remember open and closed Inspector sections across selections and Unity restarts.

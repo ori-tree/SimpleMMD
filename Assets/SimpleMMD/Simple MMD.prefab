@@ -53,7 +53,7 @@ MonoBehaviour:
     mappings: []
     muteInMmd: []
     keepInMmd: []
-  matchAvatarWdOnBuild: 1
+  muteWdOffInMmd: 1
   writeDefaults: 2
   respectWdTags: 1
   ignoreDirectTrees: 1

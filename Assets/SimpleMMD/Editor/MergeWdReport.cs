@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using nadena.dev.ndmf.animator;
 using nadena.dev.modular_avatar.core;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -82,40 +81,6 @@ namespace OriTree.SimpleMMD
 
         public int Planned(bool enabled) => enabled ? rows.Count(r => r.CanMatch) : 0;
 
-        static IEnumerable<VirtualState> Relevant(VirtualAnimatorController fx) =>
-            fx.Layers.Where(l => l.StateMachine != null)
-                .Where(l => l.BlendingMode != AnimatorLayerBlendingMode.Additive)
-                .Where(l =>
-                {
-                    var sm = l.StateMachine;
-                    return sm.StateMachines.Count != 0 || sm.States.Count != 1 || sm.AnyStateTransitions.Count != 0 ||
-                        sm.DefaultState?.Transitions?.Count != 0 || !(sm.DefaultState.Motion is VirtualBlendTree tree) ||
-                        !tree.AllReachableNodes().OfType<VirtualBlendTree>().Any(t => t.BlendType == BlendTreeType.Direct);
-                })
-                .SelectMany(l => l.StateMachine.AllStates());
-
-        // During virtualization Unity controllers can be empty. Read the same graph MA will merge.
-        internal static void MatchBuildCopy(VRCAvatarDescriptor avatar, VirtualControllerContext context)
-        {
-            if (!avatar || !context.Controllers.TryGetValue(VRCAvatarDescriptor.AnimLayerType.FX, out var fx)) return;
-            var merges = avatar.GetComponentsInChildren<ModularAvatarMergeAnimator>(true)
-                .Where(m => Included(m, avatar) && m.animator).ToArray();
-            if (merges.Length == 0 || merges.Any(m => m.mergeAnimatorMode != MergeAnimatorMode.Append)) return;
-            var states = Relevant(fx).ToArray();
-            if (states.Length == 0 || states.Any(s => !s.WriteDefaultValues))
-            {
-                Debug.LogWarning("Simple MMD: skipped MA matching because the build FX is not uniformly WD On.", avatar);
-                return;
-            }
-            foreach (var merge in merges)
-            {
-                if (merge.matchAvatarWriteDefaults || !(merge.animator is AnimatorController)) continue;
-                if (context.Controllers.TryGetValue(merge, out var controller) &&
-                    Relevant(controller).Any(s => !s.WriteDefaultValues))
-                    merge.matchAvatarWriteDefaults = true;
-            }
-        }
-
         public static void Match(VRCAvatarDescriptor avatar, ModularAvatarMergeAnimator[] requested)
         {
             if (!avatar || UnityEditor.SceneManagement.PrefabStageUtility.GetPrefabStage(avatar.gameObject) != null || EditorUtility.IsPersistent(avatar) || EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -136,12 +101,12 @@ namespace OriTree.SimpleMMD
         {
             EditorGUILayout.Space(4);
             EditorGUILayout.LabelField("MA Merge Animator (FX)", EditorStyles.boldLabel);
-            option.boolValue = EditorGUILayout.ToggleLeft("Match Avatar WD on Build", option.boolValue);
+            option.boolValue = EditorGUILayout.ToggleLeft("Mute WD Off Layers in MMD", option.boolValue);
             bool apply = active && option.boolValue;
             int planned = Planned(apply);
-            if (option.boolValue) EditorGUILayout.HelpBox(UiText.BuildMatch, MessageType.Warning);
+            if (option.boolValue) EditorGUILayout.HelpBox(UiText.MuteWdOff, MessageType.Info);
             if (scanned == 0) return;
-            EditorGUILayout.LabelField($"{Count - planned}/{scanned} to review • {planned} on build", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField($"{Count - planned}/{scanned} to review • {planned} candidates", EditorStyles.miniLabel);
             if (Count == 0) return;
             if (Count > planned) EditorGUILayout.HelpBox(UiText.MergeWarning, MessageType.Warning);
             if (!fxOn) EditorGUILayout.HelpBox(UiText.MergeBaseline, MessageType.Info);
@@ -157,7 +122,7 @@ namespace OriTree.SimpleMMD
                         EditorStyles.wordWrappedLabel);
                     EditorGUILayout.LabelField(row.Detail, EditorStyles.wordWrappedMiniLabel);
                     if (apply && row.CanMatch)
-                        EditorGUILayout.LabelField("Will match on build", EditorStyles.boldLabel);
+                        EditorGUILayout.LabelField("Check after FX merge", EditorStyles.boldLabel);
                     using (new EditorGUILayout.HorizontalScope())
                     {
                         if (GUILayout.Button("Select")) Selection.activeGameObject = m.gameObject;

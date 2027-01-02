@@ -21,8 +21,9 @@ namespace OriTree.SimpleMMD
         [System.NonSerialized] public bool includeDisableToggle;
         public AvatarMMDSettings settings = new AvatarMMDSettings();
 
-        [Tooltip("Enable MA Write Defaults matching for eligible FX merges on the build copy only.")]
-        public bool matchAvatarWdOnBuild = true;
+        [UnityEngine.Serialization.FormerlySerializedAs("matchAvatarWdOnBuild")]
+        [Tooltip("Mute eligible FX layers containing WD Off states during MMD. Leave their Write Defaults unchanged.")]
+        public bool muteWdOffInMmd = true;
 
         [Tooltip("Controls manual copies of assigned controllers only.")]
         public MmdWriteDefaults writeDefaults = MmdWriteDefaults.AllAssigned;
