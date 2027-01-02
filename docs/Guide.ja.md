@@ -1,14 +1,12 @@
 [← SimpleMMD](../README.md) · [English](Guide.md) · [Marycia の表情一覧](Marycia.md)
 
-# SimpleMMD 使い方ガイド
+# SimpleMMD 導入ガイド
 
 ## インストール
 
-1. **VRChat Creator Companion (VCC) → Settings → Packages → Add Repository** で、次の URL を 1 件ずつ追加します。登録済みのものは飛ばしてください。
-   - Modular Avatar — `https://vpm.nadena.dev/vpm.json`
-   - SimpleMMD — `https://ori-tree.github.io/SimpleMMD/index.json`
-2. **Projects** でアバターを使うプロジェクトの **Manage Project** を開きます。**SimpleMMD** の **+** をクリックし、必要なパッケージも一緒にインストールします。
-3. **Open Project** をクリックし、Unity でアバターを配置したシーンを開きます。
+1. [インストールページ](https://ori-tree.github.io/SimpleMMD/docs/install.html)から **SimpleMMD** を追加し、VRChat Creator Companion (VCC) で登録します。**Modular Avatar** が未登録の場合は、先に同じページから追加してください。
+2. **Projects** で対象のプロジェクトを探し、**Manage Project** を開きます。**SimpleMMD** の右にある **+** をクリックし、必要なパッケージも一緒にインストールします。
+3. **Open Project** をクリックし、アバターを配置したシーンを開きます。
 
 <details>
 <summary>VCC を使わずにインストールする場合</summary>
@@ -19,74 +17,94 @@
 
 ## セットアップ
 
-ここでは Marycia を例に説明します。アバターは付属しません。
+付属の Marycia 用プリセットを使います。他のアバターには個別の設定が必要です。アバターは付属しません。
 
-### 1. Packages から SimpleMMD を開く
+### 1. SimpleMMD を開く
 
-**Project → Packages → SimpleMMD** を開きます。**Packages** は **Assets** の下にあります。
+**Project** で **Packages → SimpleMMD** を開きます。**Packages** は **Assets** の下にあります。
 
 ![Assets と Packages](images/packages.png)
-![リスト表示の Simple MMD](images/list.png)
+![Simple MMD の Prefab](images/list.png)
 
-### 2. アバターに Simple MMD を追加する
+### 2. Prefab を追加する
 
-**Simple MMD** を **Hierarchy** の **bn0010_Marycia** にドラッグします。アバター 1 体につき 1 つだけ追加してください。
+**Simple MMD** を **Hierarchy** のアバター（ここでは **bn0010_Marycia**）にドラッグします。アバター1体につき1つだけ追加してください。
 
-![bn0010_Marycia 直下の Simple MMD](images/hierarchy.png)
+![アバター直下の Simple MMD](images/hierarchy.png)
 
-ボタンが不要な場合は **Simple MMD Menu** を無効にするか、**Tag** を **EditorOnly** に設定するか、この子オブジェクトを削除してください。
+### 3. プリセットを選ぶ
 
-### 3. Marycia のプリセットを適用する
-
-**Hierarchy** で **Simple MMD** を選び、**Project → Packages → SimpleMMD → Presets** の **Marycia** を **Inspector → Preset** にドラッグします。
+**Hierarchy** で **Simple MMD** を選び、**Project → Packages → SimpleMMD → Presets** の **Marycia** を **Inspector → Preset** にドラッグします。**Loaded** と表示されればOKです。
 
 ![Marycia のプリセット](images/preset.png)
-![空の Preset 欄](images/empty.png)
+![プリセットを入れる欄](images/empty.png)
 
 ### 4. Write Defaults を確認する
 
-**00 Write Defaults** に緑のチェックがあれば次に進みます。初期状態の Marycia で **On 0/136** と表示されたら、**Copy Scope → All Assigned** を選び、**Create and Apply WD On Copies** をクリックします。
+**00 Write Defaults** に緑のチェックがあれば手順 5 に進みます。
 
-**Assets → SimpleMMD Generated** に作成されたコピーが割り当てられます。アニメーションを変更している場合は先に[注意点](#write-defaults)をご確認ください。
+アニメーションを変更している場合は、コピーの前に[注意点](#write-defaults)をご確認ください。
 
-![All Assigned とコピー作成ボタン](images/wd.png)
+未改変の Marycia で警告が出たら、**Copy Scope → All Assigned** を選び、**Create and Apply WD On Copies** をクリックします。緑のチェックが付けばOKです。
 
-### 5. 顔のメッシュを検出する
+![Copy Scope とコピー作成ボタン](images/wd.png)
 
-**01 Face Setup → Face Mesh → Detect** をクリックし、**bn0010_Face** が表示されることを確認します。
+### 5. Face Mesh を設定する
 
-### 6. 表情を確認してシーンを保存する
+**01 Face Setup** を開き、**Face Mesh** が空なら **Detect** をクリックします。Marycia では **bn0010_Face** が表示されることを確認します。
 
-**02 FX Layers in MMD** を下の画像と見比べます。**03 MMD Expression Editor → びっくり → Preview** で **Scene** に表示される表情を確認します。
+### 6. 設定を確認して保存する
 
-![びっくりの行](images/expressions.png)
+表情を試したい場合は、**03 MMD Expression Editor** で「びっくり」を検索し、左の三角をクリックして行を開きます。**Preview** をクリックすると、**Scene** で目が大きく開きます。
 
-**Check Setup** をクリックし、**Checks passed** と表示されたら **File → Save** で保存します。
+![びっくりの行を開くと表示される Preview](images/expressions.png)
+
+下にある **Check Setup** をクリックし、**Checks passed** と表示されたら **File → Save** で保存します。
 
 ![Marycia の設定完了画面](images/setup.png)
 
-タブが見つからない場合は **Window → General** から **Project**、**Hierarchy**、**Inspector**、**Scene** を開けます。
+#### 6.1 メニューボタンが不要な場合
 
-## Write Defaults
+**Disable MMD** ボタンを外すには、**Hierarchy** で **Simple MMD** の下にある **Simple MMD Menu** を無効化または削除します。**Tag** を **EditorOnly** に設定してもOKです。変更したらシーンを保存してください。
+
+### 7. 設定完了！
+
+あとはいつもどおりアバターをアップロードしてください。対応ワールドでは自動で MMD モードに切り替わります。
+
+## 困ったときは
+
+- **タブが見つからない** — **Window → General** から必要なタブを開きます。
+- **表情が動かない** — **MA Merge Animator (FX)** に WD Off のアクセサリーがないか、Modular Avatar の **MMD World Support** が有効かを確認してください。
+- **衣装が元に戻る** — 衣装のレイヤーを **Mute** から外し、FX 全体を無効にする古い設定が残っていないか確認してください。
+- **MMD 以外でジェスチャーが効かない** — **Disable MMD** をオンにしてみてください。立ち姿勢の Station でも MMD と判定される場合があります。
+
+<a name="write-defaults"></a>
+
+<details>
+<summary>Write Defaults</summary>
+
+WD Off が必要な場合はコピーを作成せず、元の設定のままにしてください。
 
 **Match Avatar WD on Build** は初期設定で有効です。アバターの FX がすべて WD On の場合、対象のアクセサリーもビルド時に WD On に合わせます。WD Off を前提としたアクセサリーが動かなくなった場合は、この設定または **Simple MMD Avatar Setup** を無効にして再ビルドしてください。
 
 手動でコピーを作成した場合は、**Edit → Undo** で割り当てを元に戻せます。コピーしたファイルは残ります。
 
-## プリセット
+</details>
+
+<details>
+<summary>プリセット</summary>
 
 - **Reload Preset** — アバターの設定を選択中のプリセットで上書きします。パッケージを更新するだけでは設定は変わりません。
 - **Save Preset** — 編集可能なプリセットに上書き保存します。
 - **Save As** — 現在の設定を新しいプリセットとして書き出します。
 
-## 詳細設定
+</details>
+
+<details>
+<summary>詳細設定</summary>
 
 - **Mute** — MMD 中はレイヤーの影響を無効にし、終了時にウェイトを 1 に戻します。**Keep** は無効化の対象から外します。未指定のレイヤーは Modular Avatar の設定に従います。
 - **Save Face Mesh Copy** — アバターを変更せず、顔のメッシュを別ファイルに保存します。
-- **Import MMDSetup** — アバター上の WataOfuton MMDSetup から表情の対応設定を読み込みます。元の顔を指定し、MMDSetup は 1 つだけにしてください。結果を確認したら旧設定を無効にします。
+- **Import MMDSetup** — アバター上の WataOfuton MMDSetup から表情のマッピングを読み込みます。元の顔を指定し、MMDSetup は 1 つだけにしてください。結果を確認したら旧設定を無効にします。
 
-## 困ったときは
-
-- **表情が動かない** — **MA Merge Animator (FX)** に WD Off のアクセサリーがないか、Modular Avatar の **MMD World Support** が有効かを確認してください。
-- **衣装が元に戻る** — 衣装のレイヤーを **Mute** から外し、FX 全体を無効にする古い設定が残っていないか確認してください。
-- **MMD 以外でジェスチャーが効かない** — 立ったまま使う他の Station でも MMD と判定される場合があります。
+</details>
