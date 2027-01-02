@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4
+
+- Drag the Simple MMD prefab onto an avatar to add setup and an optional Disable MMD toggle.
+- The toggle restores muted FX layers. Leave Simple MMD Menu inactive, mark it EditorOnly or delete it to omit the button and its synced parameter. Existing component-only setups keep their previous behavior.
+- Added English and Japanese screenshot guides for a fresh Marycia setup.
+- Verified in VRChat on Marycia that Disable MMD can be switched on and off during a dance.
+
 ## 1.0.3
 
 - Search for **Simple MMD Avatar Setup** in Add Component. Existing setups keep their settings.

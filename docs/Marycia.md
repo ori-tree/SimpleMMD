@@ -1,4 +1,4 @@
-[← SimpleMMD](../README.md) · [Screenshot Guide](Guide.md#quick-start)
+[← SimpleMMD](../README.md) · [Screenshot Guide](Guide.md)
 
 # Marycia preset
 

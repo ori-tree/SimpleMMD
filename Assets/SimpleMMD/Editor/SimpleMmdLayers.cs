@@ -17,9 +17,35 @@ namespace OriTree.SimpleMMD
 
         protected override void Configure()
         {
+            InPhase(BuildPhase.Resolving).BeforePlugin("nadena.dev.modular-avatar")
+                .Run("Check optional Simple MMD menu", PrepareMenu);
             InPhase(BuildPhase.Transforming).BeforePlugin("nadena.dev.modular-avatar")
                 .WithRequiredExtension(typeof(AnimatorServicesContext),
                     seq => seq.Run("Configure MA MMD layers", Apply));
+        }
+
+        internal const string Disable = "SimpleMMD/Disable";
+
+        static void PrepareMenu(BuildContext ctx)
+        {
+            var root = ctx.AvatarRootObject;
+            var active = SimpleMmdPlugin.FindSetup(root.transform);
+            foreach (var setup in root.GetComponentsInChildren<AvatarMMDSetup>(true))
+            {
+                var menu = setup.disableMenu;
+                if (!menu) continue;
+                if (menu.transform.parent != setup.transform)
+                    throw new InvalidOperationException("Keep Simple MMD Menu directly under Simple MMD.");
+                setup.includeDisableToggle = setup == active && menu.activeSelf &&
+                    !menu.CompareTag("EditorOnly") && setup.settings.muteInMmd?.Length > 0;
+                if (!setup.includeDisableToggle)
+                {
+                    // MA processes inactive objects too. Remove only the prefab's menu components on the build copy.
+                    UnityEngine.Object.DestroyImmediate(menu.GetComponent<ModularAvatarMenuInstaller>());
+                    UnityEngine.Object.DestroyImmediate(menu.GetComponent<ModularAvatarMenuItem>());
+                    UnityEngine.Object.DestroyImmediate(menu.GetComponent<ModularAvatarParameters>());
+                }
+            }
         }
 
         static void Apply(BuildContext ctx)

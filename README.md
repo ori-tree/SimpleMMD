@@ -2,7 +2,9 @@
 
 Non-destructive MMD facial expressions for VRChat avatars. Keep control of outfits and accessories during dances.
 
-[**Install with VCC**](https://ori-tree.github.io/SimpleMMD/docs/install.html) · [**Screenshot Guide**](docs/Guide.md#quick-start) · [Releases](https://github.com/ori-tree/SimpleMMD/releases/latest) · [Changelog](CHANGELOG.md)
+VRChat の MMD ワールドで、衣装やアクセサリーを切り替えながらダンスに合わせた表情を楽しめます。 [**日本語ガイド**](docs/Guide.ja.md)
+
+[**Install with VCC**](https://ori-tree.github.io/SimpleMMD/docs/install.html) · [**Screenshot Guide**](docs/Guide.md) · [Releases](https://github.com/ori-tree/SimpleMMD/releases/latest) · [Changelog](CHANGELOG.md)
 
 <img src="docs/images/setup.png" alt="Simple MMD Avatar Setup with the Marycia preset loaded" width="420"> <img src="docs/images/heart.png" alt="Marycia preview of the heart eyes expression" width="275">
 
@@ -19,18 +21,18 @@ Non-destructive MMD facial expressions for VRChat avatars. Keep control of outfi
 
 3. Open **Manage Project** and install **SimpleMMD**.
 
-[Requirements and manual installation](docs/Guide.md#installation)
+[Installation guide](docs/Guide.md)
 
 ## Quick Start
 
-1. Keep Modular Avatar’s **MMD World Support** enabled.
-2. Add **Simple MMD Avatar Setup** to an empty child directly under the avatar root.
-3. Select **Marycia** or map your expressions, then click **Check Setup**.
+1. Drag the blue **Simple MMD** cube from **Project → Packages → SimpleMMD** onto your avatar in **Hierarchy**.
+2. Select **Simple MMD** under your avatar and choose the **Marycia** preset or set up your own expressions.
+3. Follow **00–03** and click **Check Setup**. To skip the in-game button, uncheck **Simple MMD Menu**.
 
 > [!WARNING]
 > Write Defaults matching is on by default and may affect WD Off accessories. [How to revert](docs/Guide.md#write-defaults)
 
-[**Screenshot Guide →**](docs/Guide.md#quick-start) · [Troubleshooting](docs/Guide.md#troubleshooting)
+[**Screenshot Guide →**](docs/Guide.md) · [Troubleshooting](docs/Guide.md#troubleshooting)
 
 ## License
 

@@ -17,6 +17,8 @@ namespace OriTree.SimpleMMD
         public SkinnedMeshRenderer face;
         [Tooltip("Template for loading and saving. Builds use this avatar’s local settings.")]
         public AvatarMMDPreset preset;
+        [HideInInspector] public GameObject disableMenu;
+        [System.NonSerialized] public bool includeDisableToggle;
         public AvatarMMDSettings settings = new AvatarMMDSettings();
 
         [Tooltip("Enable MA Write Defaults matching for eligible FX merges on the build copy only.")]

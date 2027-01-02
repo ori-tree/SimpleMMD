@@ -129,7 +129,11 @@ namespace OriTree.SimpleMMD
                 || !Matches(mmd,normal,AnimatorConditionMode.Greater))
                 throw Error("Unsupported MA MMD relay structure. Check Modular Avatar version.");
 
-            foreach (var name in new[] { "InStation", "Seated" })
+            const string disable = SimpleMmdLayers.Disable;
+            var flags = setup.includeDisableToggle
+                ? new[] { "InStation", "Seated", disable }
+                : new[] { "InStation", "Seated" };
+            foreach (var name in flags)
             {
                 if (!fx.Parameters.TryGetValue(name, out var param))
                     fx.Parameters = fx.Parameters.Add(name, new AnimatorControllerParameter
@@ -145,6 +149,9 @@ namespace OriTree.SimpleMMD
                 enter.SetDestination(mmd);
                 enter.Conditions = ImmutableList.Create(Flag("InStation",true), Flag("Seated",false));
                 source.Transitions = source.Transitions.Add(enter);
+                if (setup.includeDisableToggle)
+                    foreach (var transition in source.Transitions)
+                        transition.Conditions = transition.Conditions.Add(Flag(disable, false));
             }
             // Exit only when MA is inactive AND (!InStation OR Seated).
             var exit = mmd.Transitions[0];
@@ -153,6 +160,20 @@ namespace OriTree.SimpleMMD
             seated.Conditions = exit.Conditions.Add(Flag("Seated",true));
             exit.Conditions = exit.Conditions.Add(Flag("InStation",false));
             mmd.Transitions = mmd.Transitions.Add(seated);
+            if (setup.includeDisableToggle)
+            {
+                var restore = VirtualStateTransition.Create();
+                restore.SetDestination(normal);
+                restore.Conditions = ImmutableList.Create(Flag(disable, true));
+                mmd.Transitions = mmd.Transitions.Add(restore);
+                // A toggle may change at any point in the sensor clip.
+                foreach (var state in new[] { initial, normal, mmd })
+                foreach (var edge in state.Transitions)
+                {
+                    edge.ExitTime = null;
+                    edge.Duration = 0;
+                }
+            }
         }
 
         internal static void Apply(BuildContext ctx)
