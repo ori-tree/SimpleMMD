@@ -7,17 +7,29 @@
 body{background:#121720;color:#eef3fe;font:1.06rem/1.6 system-ui;margin:8vh auto;padding:0 6%;max-width:38rem}
 a{color:#9cdad1}h1{line-height:1.1;font-size:2.4rem}summary{cursor:pointer}code{display:block;overflow-wrap:anywhere;background:#222b38;padding:1rem;border-radius:.6rem}
 .button{display:inline-block;background:#96ead6;color:#102621;font-weight:700;border-radius:.6rem;padding:.7rem 1.35rem;text-decoration:none;margin:.4rem 0}
+p{margin:.45rem 0}p[lang]{color:#c9d4e7;line-break:strict}
+nav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.5rem 0}
+nav a{padding:.5rem .9rem;border:1px solid #527771;border-radius:.6rem;text-decoration:none}
+nav a:hover,.button:hover{text-decoration:underline}
+details{margin-top:1.4rem;border-top:1px solid #394458;padding-top:1rem}
+.button{margin:1rem 0;text-align:center}.button span{display:block;font-size:.9rem}
 </style>
 <main>
 <a href="https://github.com/ori-tree/SimpleMMD">SimpleMMD / GitHub</a>
 <h1>Install SimpleMMD</h1>
-<p>Open VRChat Creator Companion (VCC). Add the <a href="vcc://vpm/addRepo?url=https%3A%2F%2Fvpm.nadena.dev%2Fvpm.json">Modular Avatar repository</a> first if needed.</p>
-<a class="button" href="vcc://vpm/addRepo?url=https%3A%2F%2Fori-tree.github.io%2FSimpleMMD%2Findex.json">Add SimpleMMD to VCC ↗</a>
-<p>Confirm the repository in VCC. Open <strong>Manage Project</strong> for your avatar and install <strong>SimpleMMD</strong>.</p>
-<details><summary>VCC didn’t open?</summary>
+<nav aria-label="Setup guides">
+<a href="https://github.com/ori-tree/SimpleMMD/blob/main/docs/Guide.md">English guide →</a>
+<a lang="ja" href="https://github.com/ori-tree/SimpleMMD/blob/main/docs/Guide.ja.md">日本語ガイド →</a>
+</nav>
+<p>Open VRChat Creator Companion (VCC). If needed, add the <a href="vcc://vpm/addRepo?url=https%3A%2F%2Fvpm.nadena.dev%2Fvpm.json">Modular Avatar repository</a> first.</p>
+<p lang="ja">VRChat Creator Companion（VCC）を開きます。<a href="vcc://vpm/addRepo?url=https%3A%2F%2Fvpm.nadena.dev%2Fvpm.json">Modular Avatar</a> のリポジトリが未登録の場合は、先に追加してください。</p>
+<a class="button" href="vcc://vpm/addRepo?url=https%3A%2F%2Fori-tree.github.io%2FSimpleMMD%2Findex.json">Add SimpleMMD to VCC ↗<span lang="ja">SimpleMMD を VCC に追加する</span></a>
+<p>Confirm in VCC. Under <strong>Projects</strong>, open <strong>Manage Project</strong> for your avatar project and click <strong>+</strong> next to <strong>SimpleMMD</strong>.</p>
+<p lang="ja">VCC でリポジトリの追加を確定します。<strong>Projects</strong> で対象のプロジェクトの <strong>Manage Project</strong> を開き、<strong>SimpleMMD</strong> の右にある <strong>+</strong> をクリックします。</p>
+<details><summary>VCC didn’t open? <span lang="ja">VCC が開かない場合</span></summary>
 <p>In <strong>Settings → Packages → Add Repository</strong>, paste each missing URL separately.</p>
+<p lang="ja"><strong>Settings → Packages → Add Repository</strong> で、未登録の URL を 1 件ずつ貼り付けて追加してください。</p>
 <code>https://vpm.nadena.dev/vpm.json</code><br>
 <code>https://ori-tree.github.io/SimpleMMD/index.json</code></details>
-<p><a href="https://github.com/ori-tree/SimpleMMD/blob/main/docs/Guide.md#quick-start">Screenshot Guide →</a></p>
 </main>
 </html>
