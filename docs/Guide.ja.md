@@ -4,7 +4,9 @@
 
 ## インストール
 
-1. [インストールページ](https://ori-tree.github.io/SimpleMMD/docs/install.html)から **SimpleMMD** を追加し、VRChat Creator Companion (VCC) で登録します。**Modular Avatar** が未登録の場合は、先に同じページから追加してください。
+### [SimpleMMD を VCC に追加する](https://ori-tree.github.io/SimpleMMD/docs/install.html)
+
+1. 上のリンクを開き、未登録の場合は **Modular Avatar** を先に追加します。次に **Add SimpleMMD to VCC** をクリックし、VRChat Creator Companion (VCC) で登録します。
 2. **Projects** で対象のプロジェクトを探し、**Manage Project** を開きます。**SimpleMMD** の右にある **+** をクリックし、必要なパッケージも一緒にインストールします。
 3. **Open Project** をクリックし、アバターを配置したシーンを開きます。
 

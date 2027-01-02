@@ -4,7 +4,9 @@
 
 ## Installation
 
-1. Open [Install SimpleMMD](https://ori-tree.github.io/SimpleMMD/docs/install.html). Add **Modular Avatar** first if needed, then **SimpleMMD**. Confirm each in VRChat Creator Companion (VCC).
+### [Add SimpleMMD to VCC](https://ori-tree.github.io/SimpleMMD/docs/install.html)
+
+1. Open the link above. Add **Modular Avatar** first if needed. Click **Add SimpleMMD to VCC** and confirm in VRChat Creator Companion (VCC).
 2. In **Projects**, click **Manage Project** beside your avatar project. Click **+** next to **SimpleMMD** and accept the required packages.
 3. Click **Open Project** and open your avatar scene.
 
